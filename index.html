@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitMath</title>
+<meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Fit<em>Math</em></div>
+  <nav id="tabs">
+    <button data-tab="profile" class="on">1 · You</button>
+    <button data-tab="numbers">2 · Your numbers</button>
+    <button data-tab="shop">3 · Shop</button>
+    <button data-tab="feed">4 · Picks <span id="feedCount" class="pill"></span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- PROFILE -->
+  <section id="profile" class="tab on">
+    <div class="intro">
+      <h1>Measure once. <em>Stop guessing.</em></h1>
+      <p>Fill in as much as you want. Every field is optional, and more data means better math. Everything stays in this browser and nothing is uploaded.</p>
+    </div>
+
+    <div class="card">
+      <h2>Basics</h2>
+      <div class="row">
+        <label>Units
+          <select id="units"><option value="imperial">Inches / pounds</option><option value="metric">Centimeters / kilograms</option></select></label>
+        <label>Shop for
+          <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Body measurements</h2>
+      <p class="hint">Use a soft tape measure over thin clothes. Keep it snug, not tight.</p>
+      <div class="grid" id="bodyFields"></div>
+    </div>
+
+    <div class="card">
+      <h2>Coloring</h2>
+      <p class="hint">Pick colors with the swatches, or upload a selfie taken in daylight with no filter, then click your skin, hair and eyes.</p>
+      <div class="coloring">
+        <div class="swatches">
+          <label class="sw">Skin <input type="color" id="skin" value="#c69c7e"></label>
+          <label class="sw">Hair <input type="color" id="hair" value="#3b2a20"></label>
+          <label class="sw">Eyes <input type="color" id="eye" value="#5a4030"></label>
+        </div>
+        <div class="selfie">
+          <input type="file" id="selfie" accept="image/*">
+          <div class="pickwhat" id="pickWhat">
+            <span>Clicking sets:</span>
+            <button data-pick="skin" class="on">Skin</button><button data-pick="hair">Hair</button><button data-pick="eye">Eyes</button>
+          </div>
+          <canvas id="selfieCanvas" hidden></canvas>
+        </div>
+      </div>
+      <div class="grid">
+        <label>Wrist veins look
+          <select id="veins"><option value="">Not sure</option><option value="cool">Blue / purple</option><option value="warm">Green / olive</option><option value="neutral">Both / can't tell</option></select></label>
+        <label>Which jewelry looks better
+          <select id="jewelry"><option value="">Not sure</option><option value="cool">Silver</option><option value="warm">Gold</option><option value="neutral">Both</option></select></label>
+        <label>In the sun you
+          <select id="sun"><option value="">Not sure</option><option value="cool">Burn, then go pink</option><option value="warm">Tan easily, go golden</option><option value="neutral">Bit of both</option></select></label>
+        <label>Fitzpatrick type (if known)
+          <select id="fitz"><option value="">Estimate it for me</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></label>
+        <label>Color season (if known)
+          <select id="seasonOverride"><option value="">Calculate it for me</option></select></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Style</h2>
+      <p class="hint">How much do you like each vibe? 1 = not me, 5 = very me.</p>
+      <div class="arch" id="archetypes"></div>
+      <h3>Patterns</h3>
+      <div class="patterns" id="patterns"></div>
+      <h3>Fit and shopping</h3>
+      <div class="grid">
+        <label>Tops fit
+          <select id="fitTop"><option value="slim">Slim</option><option value="regular" selected>Regular</option><option value="relaxed">Relaxed</option><option value="oversized">Oversized</option></select></label>
+        <label>Bottoms fit
+          <select id="fitBottom"><option value="slim">Slim / skinny</option><option value="regular" selected>Straight</option><option value="relaxed">Relaxed</option><option value="oversized">Baggy</option></select></label>
+        <label>Colors you wear
+          <select id="colorTaste"><option value="neutral">Mostly neutrals</option><option value="balanced" selected>A mix</option><option value="bold">Bold and bright</option></select></label>
+        <label>Max price per item ($)
+          <input type="number" id="budget" value="60" min="1"></label>
+        <label>Brands you love <input type="text" id="brandsLove" placeholder="carhartt, stussy"></label>
+        <label>Brands to avoid <input type="text" id="brandsAvoid" placeholder="shein"></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="stack"> I like jeans a bit long (stacked)</label>
+        <label><input type="checkbox" id="cropped"> I like cropped tops</label>
+      </div>
+      <h3>Looking for</h3>
+      <div class="checks" id="cats"></div>
+    </div>
+
+    <div class="actions"><button class="primary" id="toNumbers">See my numbers →</button></div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section id="numbers" class="tab">
+    <div class="intro"><h1>Your <em>numbers</em></h1><p>Everything the ranking uses, worked out from what you entered.</p></div>
+    <div id="numbersOut"></div>
+    <div class="actions"><button class="primary" data-go="shop">Go shopping →</button></div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop" class="tab">
+    <div class="intro"><h1>Pull listings from <em>Depop</em></h1>
+      <p>Depop blocks automated scrapers, so FitMath reads the listings you open in your own browser.</p></div>
+    <div class="card steps">
+      <div class="step"><b>1</b><div><h3>Add the button to your bookmarks bar</h3>
+        <p>Drag this to your bookmarks bar (press <kbd>⌘</kbd><kbd>Shift</kbd><kbd>B</kbd> if you can't see the bar):</p>
+        <a id="bookmarklet" class="bm" href="#">＋ Send to FitMath</a></div></div>
+      <div class="step"><b>2</b><div><h3>Open a Depop search</h3>
+        <p>Use one of these, made from your profile, or any Depop search, category or shop page:</p>
+        <div id="searches" class="searches"></div></div></div>
+      <div class="step"><b>3</b><div><h3>Click “Send to FitMath” on that page</h3>
+        <p>It scrolls to load about 80 listings, reads the first 40 descriptions for measurements, then shows an “Open in FitMath” button. That takes about 30 seconds.</p></div></div>
+    </div>
+    <div class="card"><h2>Imported</h2><p id="importInfo" class="hint"></p>
+      <div class="row"><button class="ghost" id="clearItems">Clear listings</button><button class="ghost" id="resetModel">Reset what it learned</button></div></div>
+  </section>
+
+  <!-- FEED -->
+  <section id="feed" class="tab">
+    <div class="feedbar">
+      <div><h1>Your <em>picks</em></h1><p class="hint" id="feedHint"></p></div>
+      <div class="filters">
+        <select id="fCat"><option value="">All categories</option></select>
+        <select id="fSort"><option value="total">Best overall</option><option value="style">Best style</option><option value="color">Best color</option><option value="fit">Best fit</option><option value="price">Cheapest</option></select>
+        <button class="primary" id="quickRate">Rate 10 quickly</button>
+      </div>
+    </div>
+    <div id="grid" class="items"></div>
+  </section>
+</main>
+
+<div id="rater" class="rater" hidden>
+  <div class="rater-card">
+    <button class="x" id="raterClose" aria-label="Close">×</button>
+    <p class="hint" id="raterProg"></p>
+    <img id="raterImg" alt="">
+    <div id="raterMeta" class="meta"></div>
+    <div class="rater-btns">
+      <button id="rNo" class="ghost big">👎 Not me</button>
+      <button id="rSkip" class="ghost">Skip</button>
+      <button id="rYes" class="primary big">👍 Into it</button>
+    </div>
+    <p class="hint">Keys: ← no · ↓ skip · → yes</p>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
