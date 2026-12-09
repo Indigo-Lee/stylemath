@@ -120,3 +120,8 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-si
 .x { position: absolute; right: 12px; top: 8px; border: 0; background: none; color: var(--ink); font-size: 26px; cursor: pointer; }
 
 @media (max-width: 600px) { h1 { font-size: 34px; } .top { padding: 10px 16px; gap: 10px; } .card { padding: 16px; } }
+
+/* no spinner arrows on number fields */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
