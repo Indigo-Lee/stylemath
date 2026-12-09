@@ -289,30 +289,4 @@ h3.first { margin-top: 4px; }
 .shot .polo-verdict strong { color: var(--ink2); }
 @media (max-width: 900px) { .shot { height: 640px; } }
 
-/* ---------- account links + login page ---------- */
-.acct { display: flex; align-items: center; gap: 18px; }
-.acct a:not(.cta) { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; }
-.acct a:not(.cta):hover { color: var(--ink); }
-.cta.sm, .ghost.sm { padding: 6px 12px; font-size: 13px; }
-.acct .who { color: var(--muted); font-size: 13px; }
-a.brand { color: var(--ink); text-decoration: none; }
-.auth-page { max-width: 1180px; }
-.auth-wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 18px; align-items: stretch; }
-.auth-hero { aspect-ratio: auto; min-height: 560px; margin: 0; container-type: inline-size; }
-.auth-hero .w { font-size: 15cqw; }
-.auth-hero .w1 { left: 5cqw; top: 5cqw; } .auth-hero .w2 { right: 5cqw; bottom: 5cqw; }
-.auth-card { margin: 0; display: flex; flex-direction: column; justify-content: center; padding: 36px; }
-.auth-tabs { display: flex; gap: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
-.auth-tabs button { background: none; border: 0; color: var(--muted); font: 400 26px var(--display); text-transform: uppercase; padding: 0 0 10px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.auth-tabs button.on { color: var(--ink); border-color: var(--ink); }
-#authForm { display: flex; flex-direction: column; gap: 14px; }
-input[type=password] { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 10px 11px; font: 500 15px var(--sans); width: 100%; }
-body[data-mode="login"] .only-signup, body[data-mode="signup"] .only-login { display: none; }
-.primary.wide { width: 100%; padding: 13px; margin-top: 4px; }
-.primary:disabled { opacity: .6; cursor: wait; }
-.auth-msg { min-height: 20px; margin: 0; font-size: 13px; color: var(--muted); }
-.auth-msg.bad { color: var(--bad); }
-.linkish { background: none; border: 0; color: var(--muted); font: 500 13px var(--sans); text-decoration: underline; cursor: pointer; padding: 0; align-self: flex-start; }
-.auth-foot { margin: 22px 0 0; }
-@media (max-width: 900px) { .auth-wrap { grid-template-columns: 1fr; } .auth-hero { min-height: 320px; } .acct { gap: 12px; } }
 .shot video { top: -9%; height: 109%; }
