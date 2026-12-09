@@ -1,64 +1,104 @@
-// Hero-side panel: the product video plus a tape measure that reads off each measurement
-// and compares it to the visitor's own numbers once they've entered them.
+// Hero-side panel: product video with tape-measure rings orbiting the shirt,
+// plus one quiet callout cycling through the garment's measurements.
 (function () {
-  const $ = s => document.querySelector(s);
-  const list = $('#poloList'), call = $('#poloCall'), verdict = $('#poloVerdict'), fill = $('#tapeFill');
-  if (!list) return;
-  const TAPE_MAX = 32; // inches shown on the tape
+  const cv = document.getElementById('rings'), call = document.getElementById('poloCall');
+  if (!cv) return;
+  const g = cv.getContext('2d');
 
-  // ticks: every half inch, numbered every 4"
-  $('.tape-ticks').innerHTML = Array.from({ length: TAPE_MAX * 2 + 1 }, (_, i) => {
-    const inch = i / 2, x = inch / TAPE_MAX * 100, big = i % 2 === 0;
-    return `<i style="left:${x}%;height:${big ? (inch % 4 === 0 ? 10 : 7) : 4}px"></i>` + (inch % 4 === 0 && inch ? `<b style="left:${x}%">${inch}</b>` : '');
-  }).join('');
-
-  const ctx = () => {
-    let b = {}, body = {};
-    try { b = FM.analyzeBody(bodyInches()); body = profile.body || {}; } catch (e) {}
-    return { p2p: b.targetP2P || 0, len: b.targetLength || 0, shoulders: body.shoulders || 0 };
-  };
-  const STEPS = [
-    { label: 'Chest', value: 24.5, unit: 'pit to pit', yours: c => c.p2p },
-    { label: 'Shoulders', value: 22, unit: 'dropped, seam to seam', yours: c => c.shoulders },
-    { label: 'Length', value: 28.5, unit: 'shoulder to hem', yours: c => c.len },
-    { label: 'Sleeve', value: 9, unit: 'seam to cuff', yours: () => 0 },
-    { label: 'Hem', value: 24, unit: 'flat across', yours: () => 0 },
-  ];
+  // ---------- callout ----------
+  const STEPS = [['Chest', 24.5, 'pit to pit'], ['Shoulders', 22, 'seam to seam'], ['Length', 28.5, 'shoulder to hem'], ['Sleeve', 9, 'seam to cuff'], ['Hem', 24, 'flat across']];
   const fmt = v => (Math.round(v * 2) / 2).toFixed(1).replace('.0', '') + '″';
-  const dot = d => d == null ? '' : d <= 1 ? 'good' : d <= 2 ? 'mid' : 'bad';
+  let step = 0;
+  function showStep() {
+    const [label, v, unit] = STEPS[step++ % STEPS.length];
+    call.classList.remove('show');
+    setTimeout(() => { call.innerHTML = `<small>${label}</small><strong>${fmt(v)}</strong><em>${unit}</em>`; call.classList.add('show'); }, 450);
+  }
+  showStep(); setInterval(() => { if (!document.hidden) showStep(); }, 3200);
 
-  function renderList(active, c) {
-    list.innerHTML = STEPS.map((s, i) => {
-      const y = s.yours(c), d = y ? Math.abs(s.value - y) : null;
-      return `<li class="${i === active ? 'on' : i < active ? 'done' : ''}"><span>${s.label}</span><b>${i <= active ? fmt(s.value) : '—'}</b><small>${y ? 'you ' + fmt(y) : s.unit}</small><i class="${i <= active ? dot(d) : ''}"></i></li>`;
-    }).join('');
+  // ---------- rings ----------
+  // each ring: a band of tape (radius r, height w) tilted in 3D, spinning about its own axis
+  const RINGS = [
+    { y: .13, r: .40, w: .05, tiltX: .26, tiltZ: .14, speed: .35, prec: 0, color: '#e9cf8f', edge: '#b88a3e' },
+    { y: -.02, r: .43, w: .045, tiltX: .32, tiltZ: -.22, speed: -.26, prec: 0, color: '#f3e3b8', edge: '#c79b52' },
+    { y: -.19, r: .41, w: .04, tiltX: .22, tiltZ: .3, speed: .2, prec: 0, color: '#d9b26a', edge: '#9a6a2c' },
+  ];
+  const INCH = .028; // world units per inch along the tape (ring circumference ≈ 90–105")
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    const b = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+    if (Math.round(b.width * dpr) !== cv.width || Math.round(b.height * dpr) !== cv.height) { cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr); }
+    W = b.width; H = b.height;
   }
 
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const onScreen = () => !document.hidden && $('#profile')?.classList.contains('on');
-  async function wait(ms) { await sleep(ms); while (!onScreen()) await sleep(400); }
+  // rotate a point about X then Z, then project with mild perspective
+  function project(p, ring, rotX, rotZ) {
+    let [x, y, z] = p;
+    let c = Math.cos(rotX), s = Math.sin(rotX); [y, z] = [y * c - z * s, y * s + z * c];
+    c = Math.cos(rotZ); s = Math.sin(rotZ); [x, y] = [x * c - y * s, x * s + y * c];
+    y += ring.y;
+    const S = Math.min(W, H * .85), f = 3.2, k = f / (f - z);
+    return { x: W / 2 + x * S * k, y: H * .47 - y * S * k, z, k };
+  }
 
-  async function run() {
-    while (true) {
-      const c = ctx();
-      renderList(-1, c); verdict.classList.remove('show'); fill.style.width = '0%';
-      await wait(900);
-      for (let i = 0; i < STEPS.length; i++) {
-        const s = STEPS[i], y = s.yours(c);
-        fill.style.width = '0%'; await wait(350);
-        fill.style.width = (s.value / TAPE_MAX * 100) + '%';
-        fill.dataset.v = fmt(s.value);
-        call.innerHTML = `<small>${s.label}</small><strong>${fmt(s.value)}</strong><em>${s.unit}${y ? ` · yours ${fmt(y)}` : ''}</em>`;
-        call.classList.remove('show'); void call.offsetWidth; call.classList.add('show');
-        renderList(i, c);
-        await wait(2300);
-      }
-      const scored = STEPS.map(s => [s.value, s.yours(c)]).filter(([, y]) => y);
-      const fit = scored.length ? Math.round(100 * scored.reduce((a, [v, y]) => a + Math.exp(-(((v - y) / 1.6) ** 2)), 0) / scored.length) : null;
-      verdict.innerHTML = fit == null ? '<span>Add your measurements to see how it fits you</span>' : `<span>Fit for you</span><strong>${fit}</strong>`;
-      call.classList.remove('show'); verdict.classList.add('show'); fill.style.width = '0%';
-      await wait(3600);
+  function drawRing(ring, t, pass) {
+    const N = 160, spin = t * ring.speed, rotX = ring.tiltX + Math.sin(t * .4) * .05, rotZ = ring.tiltZ + Math.sin(t * .3 + ring.y * 9) * .08;
+    const circ = 2 * Math.PI * ring.r, inches = circ / INCH;
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * Math.PI * 2;
+      // the band: circle in the XZ plane, height along Y (before tilt)
+      const cx = ring.r * Math.cos(a), cz = ring.r * Math.sin(a);
+      pts.push({ a, top: project([cx, ring.w / 2, cz], ring, rotX, rotZ), bot: project([cx, -ring.w / 2, cz], ring, rotX, rotZ), mid: project([cx, 0, cz], ring, rotX, rotZ) });
     }
+    for (let i = 0; i < N; i++) {
+      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > 0;
+      if (front !== (pass === 'front')) continue;
+      // shade by how much the band faces the viewer
+      const shade = .72 + .28 * Math.max(0, Math.cos(p.a + .6));
+      g.globalAlpha = front ? 1 : .28;
+      g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.lineTo(q.bot.x, q.bot.y); g.lineTo(p.bot.x, p.bot.y); g.closePath();
+      g.fillStyle = ring.color; g.fill();
+      if (shade < 1) { g.fillStyle = `rgba(80,50,20,${(1 - shade) * .6})`; g.fill(); }
+    }
+    // edges, ticks and numbers ride along the tape as it spins
+    g.lineWidth = 1;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > 0;
+      if (front !== (pass === 'front')) continue;
+      g.globalAlpha = front ? 1 : .28; g.strokeStyle = ring.edge;
+      g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.moveTo(p.bot.x, p.bot.y); g.lineTo(q.bot.x, q.bot.y); g.stroke();
+    }
+    if (pass !== 'front') return;
+    g.fillStyle = '#3a2614'; g.strokeStyle = '#3a2614';
+    const offset = (spin / (Math.PI * 2)) * inches;
+    for (let n = Math.ceil(offset * 2) / 2; n < offset + inches; n += .5) {
+      const a = ((n - offset) / inches) * Math.PI * 2, cx = ring.r * Math.cos(a), cz = ring.r * Math.sin(a);
+      const m = project([cx, 0, cz], ring, rotX, rotZ); if (m.z <= .02) continue;
+      const whole = Math.abs(n - Math.round(n)) < .01, inch = ((Math.round(n) % 60) + 60) % 60 || 60;
+      const len = whole ? (inch % 4 === 0 ? .55 : .38) : .22;
+      const a1 = project([cx, ring.w / 2, cz], ring, rotX, rotZ), a2 = project([cx, ring.w / 2 - ring.w * len, cz], ring, rotX, rotZ);
+      g.globalAlpha = Math.min(1, m.z * 6);
+      g.lineWidth = whole ? 1.1 : .7; g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke();
+      if (whole && inch % 4 === 0) {
+        const b = project([cx, -ring.w * .28, cz], ring, rotX, rotZ), nb = project([ring.r * Math.cos(a + .02), -ring.w * .28, ring.r * Math.sin(a + .02)], ring, rotX, rotZ);
+        g.save(); g.translate(b.x, b.y); let ang = Math.atan2(nb.y - b.y, nb.x - b.x); if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang);
+        g.font = `600 ${Math.max(6, 7.5 * b.k)}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
+      }
+    }
+    g.globalAlpha = 1;
   }
-  run();
+
+  const visible = () => !document.hidden && document.getElementById('profile')?.classList.contains('on');
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible()) return;
+    resize();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const t = now / 1000;
+    RINGS.forEach(r => drawRing(r, t, 'back'));
+    RINGS.forEach(r => drawRing(r, t, 'front'));
+  }
+  requestAnimationFrame(frame);
 })();
