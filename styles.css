@@ -263,3 +263,56 @@ h3.first { margin-top: 4px; }
 .chips button:hover { border-color: var(--ink); }
 .chips button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .selfie canvas[hidden] { display: none; } .coloring { margin-bottom: 14px; }
+
+/* ---------- product video panel ---------- */
+.shot { --ink2: #241810; --muted2: #6d5c48; position: relative; height: 560px; border-radius: var(--radius); overflow: hidden; background: #e9e4da; color: var(--ink2); box-shadow: 0 40px 90px -30px rgba(0,0,0,.8); }
+.shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.shot-head { position: absolute; left: 20px; right: 20px; top: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.shot-head span { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--muted2); }
+.shot-head b { font: 400 15px var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.shot .polo-call { left: 20px; top: 44px; }
+.shot .polo-call small { color: #9a5b25; }
+.shot .polo-call strong { color: var(--ink2); }
+.shot .polo-call em { color: var(--muted2); }
+.shot-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 14px; background: linear-gradient(rgba(240,235,226,0), rgba(240,235,226,.82) 22%, rgba(240,235,226,.94)); }
+.tape { position: relative; height: 30px; margin: 10px 0 10px; background: #f0d98f; border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.15), inset 0 -1px 0 rgba(120,80,20,.25); overflow: hidden; }
+.tape-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(154,91,37,.28); border-right: 2px solid #9a5b25; transition: width 1.4s cubic-bezier(.65,0,.35,1); }
+.tape-ticks i { position: absolute; top: 0; width: 1px; background: #3a2614; }
+.tape-ticks b { position: absolute; bottom: 2px; transform: translateX(-50%); font: 600 9px var(--sans); color: #3a2614; }
+.shot .polo-list { border-top: 0; padding: 0; }
+.shot .polo-list li { color: var(--muted2); grid-template-columns: 1fr auto 130px 10px; }
+.shot .polo-list li b { color: var(--ink2); }
+.shot .polo-list li.on, .shot .polo-list li.done { color: var(--ink2); }
+.shot .polo-list li.on span::before { background: #9a5b25; }
+.shot .polo-verdict { position: absolute; right: 20px; top: -64px; bottom: auto; max-width: 70%; }
+.shot .polo-verdict span { color: var(--muted2); }
+.shot .polo-verdict strong { color: var(--ink2); }
+@media (max-width: 900px) { .shot { height: 640px; } }
+
+/* ---------- account links + login page ---------- */
+.acct { display: flex; align-items: center; gap: 18px; }
+.acct a:not(.cta) { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; }
+.acct a:not(.cta):hover { color: var(--ink); }
+.cta.sm, .ghost.sm { padding: 6px 12px; font-size: 13px; }
+.acct .who { color: var(--muted); font-size: 13px; }
+a.brand { color: var(--ink); text-decoration: none; }
+.auth-page { max-width: 1180px; }
+.auth-wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 18px; align-items: stretch; }
+.auth-hero { aspect-ratio: auto; min-height: 560px; margin: 0; container-type: inline-size; }
+.auth-hero .w { font-size: 15cqw; }
+.auth-hero .w1 { left: 5cqw; top: 5cqw; } .auth-hero .w2 { right: 5cqw; bottom: 5cqw; }
+.auth-card { margin: 0; display: flex; flex-direction: column; justify-content: center; padding: 36px; }
+.auth-tabs { display: flex; gap: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+.auth-tabs button { background: none; border: 0; color: var(--muted); font: 400 26px var(--display); text-transform: uppercase; padding: 0 0 10px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.auth-tabs button.on { color: var(--ink); border-color: var(--ink); }
+#authForm { display: flex; flex-direction: column; gap: 14px; }
+input[type=password] { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 10px 11px; font: 500 15px var(--sans); width: 100%; }
+body[data-mode="login"] .only-signup, body[data-mode="signup"] .only-login { display: none; }
+.primary.wide { width: 100%; padding: 13px; margin-top: 4px; }
+.primary:disabled { opacity: .6; cursor: wait; }
+.auth-msg { min-height: 20px; margin: 0; font-size: 13px; color: var(--muted); }
+.auth-msg.bad { color: var(--bad); }
+.linkish { background: none; border: 0; color: var(--muted); font: 500 13px var(--sans); text-decoration: underline; cursor: pointer; padding: 0; align-self: flex-start; }
+.auth-foot { margin: 22px 0 0; }
+@media (max-width: 900px) { .auth-wrap { grid-template-columns: 1fr; } .auth-hero { min-height: 320px; } .acct { gap: 12px; } }
+.shot video { top: -9%; height: 109%; }

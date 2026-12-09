@@ -8,12 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796848169">
-<script src="bg.js?v=1796848169"></script>
+<link rel="stylesheet" href="styles.css?v=1796854523">
+<script src="bg.js?v=1796854523"></script>
 </head>
 <body>
 <header class="top">
   <button class="brand" id="home" type="button">STYLEMATH</button>
+  <nav class="acct" id="acct"><a href="login.html">Log in</a><a class="cta sm" href="login.html#signup">Sign up</a></nav>
 </header>
 
 <main>
@@ -26,12 +27,15 @@
         <a class="cta" href="#bodyCard">Start searching ↗</a></div>
       <h1 class="w w2">Math</h1>
     </div>
-    <aside class="scan polo" aria-hidden="true">
-      <div class="polo-head"><span>Measuring</span><b>Polo Ralph Lauren · Classic Fit · L</b></div>
-      <div class="polo-stage" id="poloStage"><canvas id="poloCanvas"></canvas>
-        <div class="polo-call" id="poloCall"></div>
-        <div class="polo-verdict" id="poloVerdict"></div></div>
-      <ol class="polo-list" id="poloList"></ol>
+    <aside class="shot" aria-hidden="true">
+      <video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <div class="shot-head"><span>Measuring</span><b>Oversized graphic tee · L</b></div>
+      <div class="polo-call" id="poloCall"></div>
+      <div class="shot-foot">
+        <div class="tape" id="tape"><div class="tape-fill" id="tapeFill"></div><div class="tape-ticks"></div></div>
+        <ol class="polo-list" id="poloList"></ol>
+        <div class="polo-verdict" id="poloVerdict"></div>
+      </div>
     </aside>
     </div>
 
@@ -175,9 +179,10 @@
   </div>
 </div>
 
-<script src="engine.js?v=1796848169"></script>
-<script src="app.js?v=1796848169"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
-<script type="module" src="polo.js?v=1796848169"></script>
+<script src="engine.js?v=1796854523"></script>
+<script src="app.js?v=1796854523"></script>
+<script src="tee.js?v=1796854523"></script>
+<script src="config.js?v=1796854523"></script>
+<script type="module">import { initHeader } from './auth.js?v=1796854523'; initHeader(document.getElementById('acct'));</script>
 </body>
 </html>
