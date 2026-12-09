@@ -1,4 +1,4 @@
-// FitMath UI. All state lives in localStorage on this device.
+// StyleMath UI. All state lives in localStorage on this device.
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const store = {
   get(k, d) { try { const v = localStorage.getItem('fm.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },

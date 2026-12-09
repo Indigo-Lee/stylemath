@@ -1,4 +1,4 @@
-// FitMath engine: all the math. No DOM code in here.
+// StyleMath engine: all the math. No DOM code in here.
 // Units: everything internal is inches (lengths) and pounds (weight).
 
 const FM = {};

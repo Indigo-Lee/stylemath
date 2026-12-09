@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FitMath</title>
+<title>StyleMath</title>
 <meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796846298">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1796846885">
+<script src="bg.js?v=1796846885"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand">Fit<em>Math</em></div>
+  <div class="brand">STYLEMATH</div>
   <nav id="tabs">
     <button data-tab="profile" class="on">1 · You</button>
     <button data-tab="numbers">2 · Your numbers</button>
@@ -24,9 +25,12 @@
 <main>
   <!-- PROFILE -->
   <section id="profile" class="tab on">
-    <div class="intro">
-      <h1>Measure once. <em>Stop guessing.</em></h1>
-      <p>Fill in as much as you want. Every field is optional, and more data means better math. Everything stays in this browser and nothing is uploaded.</p>
+    <div class="hero">
+      <h1 class="w w1">Style</h1>
+      <p class="note">Every field is optional. More data means better math. Nothing leaves this browser.</p>
+      <div class="sub"><p>Secondhand clothes ranked by your<br>body, your coloring and your taste</p>
+        <a class="cta" href="#bodyCard">Start measuring ↗</a></div>
+      <h1 class="w w2">Math</h1>
     </div>
 
     <div class="card">
@@ -39,7 +43,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="bodyCard">
       <h2>Body measurements</h2>
       <p class="hint">Use a soft tape measure over thin clothes. Keep it snug, not tight.</p>
       <div class="grid" id="bodyFields"></div>
@@ -117,16 +121,16 @@
   <!-- SHOP -->
   <section id="shop" class="tab">
     <div class="intro"><h1>Pull listings from <em>Depop</em></h1>
-      <p>Depop blocks automated scrapers, so FitMath reads the listings you open in your own browser.</p></div>
+      <p>Depop blocks automated scrapers, so StyleMath reads the listings you open in your own browser.</p></div>
     <div class="card steps">
       <div class="step"><b>1</b><div><h3>Add the button to your bookmarks bar</h3>
         <p>Drag this to your bookmarks bar (press <kbd>⌘</kbd><kbd>Shift</kbd><kbd>B</kbd> if you can't see the bar):</p>
-        <a id="bookmarklet" class="bm" href="#">＋ Send to FitMath</a></div></div>
+        <a id="bookmarklet" class="bm" href="#">＋ Send to StyleMath</a></div></div>
       <div class="step"><b>2</b><div><h3>Open a Depop search</h3>
         <p>Use one of these, made from your profile, or any Depop search, category or shop page:</p>
         <div id="searches" class="searches"></div></div></div>
-      <div class="step"><b>3</b><div><h3>Click “Send to FitMath” on that page</h3>
-        <p>It scrolls to load about 80 listings, reads the first 40 descriptions for measurements, then shows an “Open in FitMath” button. That takes about 30 seconds.</p></div></div>
+      <div class="step"><b>3</b><div><h3>Click “Send to StyleMath” on that page</h3>
+        <p>It scrolls to load about 80 listings, reads the first 40 descriptions for measurements, then shows an “Open in StyleMath” button. That takes about 30 seconds.</p></div></div>
     </div>
     <div class="card"><h2>Imported</h2><p id="importInfo" class="hint"></p>
       <div class="row"><button class="ghost" id="clearItems">Clear listings</button><button class="ghost" id="resetModel">Reset what it learned</button></div></div>
@@ -161,7 +165,7 @@
   </div>
 </div>
 
-<script src="engine.js?v=1796846298"></script>
-<script src="app.js?v=1796846298"></script>
+<script src="engine.js?v=1796846885"></script>
+<script src="app.js?v=1796846885"></script>
 </body>
 </html>

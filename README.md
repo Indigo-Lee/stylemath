@@ -1,9 +1,9 @@
-# FitMath
+# StyleMath
 
 Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.
 
 Enter your measurements, coloring and style preferences. Pull listings from Depop with one click
-in your own browser. FitMath ranks every listing from 0 to 100 and shows why.
+in your own browser. StyleMath ranks every listing from 0 to 100 and shows why.
 
 ## Run it
 
@@ -19,14 +19,14 @@ Then open http://localhost:8765. Everything is saved in your browser and nothing
 
 1. **You:** about 18 body measurements, skin, hair and eye color (picked from a swatch or a selfie),
    undertone tests, and a style quiz covering 14 aesthetics, patterns, fit, colors, budget and brands.
-2. **Your numbers:** what FitMath works out from that:
+2. **Your numbers:** what StyleMath works out from that:
    - sizes: top size, W/L, shoe size, body shape, frame size
    - ratios: BMI, waist-to-hip, Adonis index, leg ratio and more
    - ideal garment measurements: pit-to-pit, shirt length
    - skin ITA° and Fitzpatrick type
    - undertone, contrast, and your 12-season color palette
-3. **Shop:** drag the "Send to FitMath" bookmarklet to your bookmarks bar. On any Depop search, it
-   collects about 80 listings, reads 40 descriptions for measurements, and sends them to FitMath.
+3. **Shop:** drag the "Send to StyleMath" bookmarklet to your bookmarks bar. On any Depop search, it
+   collects about 80 listings, reads 40 descriptions for measurements, and sends them to StyleMath.
    Depop blocks server-side scrapers, so this runs in your own browser.
 4. **Picks:** each listing gets a score from four parts:
 

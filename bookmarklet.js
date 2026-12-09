@@ -4,8 +4,8 @@
   if (!/depop\.com$/.test(location.hostname)) { alert('Open a Depop search, category or shop page first, then click this bookmark.'); return; }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;z-index:2147483647;right:20px;bottom:20px;width:300px;background:#111;color:#fff;font:14px/1.4 -apple-system,Arial,sans-serif;border-radius:14px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.4)';
-  box.innerHTML = '<b>FitMath</b><div id="fm-s" style="margin-top:6px;color:#bbb">Collecting listings…</div>';
+  box.style.cssText = 'position:fixed;z-index:2147483647;right:20px;bottom:20px;width:300px;background:#22180f;color:#fff0cf;border:1px solid rgba(255,240,207,.18);font:14px/1.4 -apple-system,Arial,sans-serif;border-radius:6px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.4)';
+  box.innerHTML = '<b>StyleMath</b><div id="fm-s" style="margin-top:6px;color:#c9b694">Collecting listings…</div>';
   document.body.appendChild(box);
   const status = t => box.querySelector('#fm-s').textContent = t;
 
@@ -56,8 +56,8 @@
   const target = APP + '#import=' + payload;
   status(`Got ${items.length} listings.`);
   const btn = document.createElement('button');
-  btn.textContent = 'Open in FitMath →';
-  btn.style.cssText = 'margin-top:12px;width:100%;padding:10px;border:0;border-radius:999px;background:#fff;color:#111;font-weight:700;cursor:pointer';
+  btn.textContent = 'Open in StyleMath →';
+  btn.style.cssText = 'margin-top:12px;width:100%;padding:10px;border:0;border-radius:3px;background:#fff0cf;color:#2a1b10;font-weight:700;cursor:pointer';
   btn.onclick = () => { window.open(target, 'fitmath'); box.remove(); };
   box.appendChild(btn);
 })();
