@@ -8,18 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796847359">
-<script src="bg.js?v=1796847359"></script>
+<link rel="stylesheet" href="styles.css?v=1796848169">
+<script src="bg.js?v=1796848169"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand">STYLEMATH</div>
-  <nav id="tabs" class="axis-nav">
-    <button data-tab="profile" class="on"><i></i><span>You</span></button>
-    <button data-tab="numbers"><i></i><span>Your numbers</span></button>
-    <button data-tab="shop"><i></i><span>Shop</span></button>
-    <button data-tab="feed"><i></i><span>Picks <em id="feedCount" class="pill"></em></span></button>
-  </nav>
+  <button class="brand" id="home" type="button">STYLEMATH</button>
 </header>
 
 <main>
@@ -28,20 +22,16 @@
     <div class="hero-row">
     <div class="hero">
       <h1 class="w w1">Style</h1>
-      <div class="sub"><p>Proven fashion advice</p>
+      <div class="sub"><p>Optimized fashion</p>
         <a class="cta" href="#bodyCard">Start searching ↗</a></div>
       <h1 class="w w2">Math</h1>
     </div>
-    <aside class="scan" aria-hidden="true">
-      <div class="scan-head"><span class="live"></span><span>Scanning Depop</span><b><span id="scN">0</span> / 80</b></div>
-      <div class="scan-bar"><i id="scBar"></i></div>
-      <div class="scan-item">
-        <div class="scan-ph" id="scPh"></div>
-        <div class="scan-meta"><div class="scan-t" id="scT"></div><div class="scan-s" id="scS"></div></div>
-        <div class="scan-score" id="scScore"></div>
-      </div>
-      <ol class="scan-log" id="scLog"></ol>
-      <div class="scan-rank"><h3>Best for you so far</h3><ol id="scRank"></ol></div>
+    <aside class="scan polo" aria-hidden="true">
+      <div class="polo-head"><span>Measuring</span><b>Polo Ralph Lauren · Classic Fit · L</b></div>
+      <div class="polo-stage" id="poloStage"><canvas id="poloCanvas"></canvas>
+        <div class="polo-call" id="poloCall"></div>
+        <div class="polo-verdict" id="poloVerdict"></div></div>
+      <ol class="polo-list" id="poloList"></ol>
     </aside>
     </div>
 
@@ -94,6 +84,14 @@
 
     <div class="card">
       <h2>Style</h2>
+      <h3 class="first">Things you already love</h3>
+      <p class="hint">Upload photos of outfits or pieces you already like. StyleMath pulls their colors and ranks lookalike listings higher.</p>
+      <div class="inspo"><label class="inspo-add"><input type="file" id="inspoFiles" accept="image/*" multiple hidden><span>＋</span>Add photos</label><div id="inspoGrid" class="inspo-grid"></div></div>
+      <div id="inspoPalette" class="palette"></div>
+      <h3>Brands you already wear</h3>
+      <p class="hint">Tap any you like, or type your own below.</p>
+      <div class="chips" id="brandChips"></div>
+      <h3>Vibes</h3>
       <p class="hint">How much do you like each vibe? 1 = not me, 5 = very me.</p>
       <div class="arch" id="archetypes"></div>
       <h3>Patterns</h3>
@@ -119,14 +117,14 @@
       <div class="checks" id="cats"></div>
     </div>
 
-    <div class="actions"><button class="primary" id="toNumbers">See my numbers →</button></div>
+    <div class="actions"><button class="ghost" data-go="numbers">See my numbers</button><button class="primary" id="toNext">Start searching ↗</button></div>
   </section>
 
   <!-- NUMBERS -->
   <section id="numbers" class="tab">
     <div class="intro"><h1>Your <em>numbers</em></h1><p>Everything the ranking uses, worked out from what you entered.</p></div>
     <div id="numbersOut"></div>
-    <div class="actions"><button class="primary" data-go="shop">Go shopping →</button></div>
+    <div class="actions"><button class="ghost" data-go="profile">← Edit my info</button><button class="primary" data-go="shop">Start searching ↗</button></div>
   </section>
 
   <!-- SHOP -->
@@ -145,12 +143,13 @@
     </div>
     <div class="card"><h2>Imported</h2><p id="importInfo" class="hint"></p>
       <div class="row"><button class="ghost" id="clearItems">Clear listings</button><button class="ghost" id="resetModel">Reset what it learned</button></div></div>
+    <div class="actions"><button class="ghost" data-go="profile">← Edit my info</button><button class="primary" data-go="feed">See my picks ↗</button></div>
   </section>
 
   <!-- FEED -->
   <section id="feed" class="tab">
     <div class="feedbar">
-      <div><h1>Your <em>picks</em></h1><p class="hint" id="feedHint"></p></div>
+      <div><button class="ghost back" data-go="shop">← Get more listings</button><h1>Your <em>picks</em></h1><p class="hint" id="feedHint"></p></div>
       <div class="filters">
         <select id="fCat"><option value="">All categories</option></select>
         <select id="fSort"><option value="total">Best overall</option><option value="style">Best style</option><option value="color">Best color</option><option value="fit">Best fit</option><option value="price">Cheapest</option></select>
@@ -176,8 +175,9 @@
   </div>
 </div>
 
-<script src="engine.js?v=1796847359"></script>
-<script src="app.js?v=1796847359"></script>
-<script src="scan.js?v=1796847359"></script>
+<script src="engine.js?v=1796848169"></script>
+<script src="app.js?v=1796848169"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module" src="polo.js?v=1796848169"></script>
 </body>
 </html>

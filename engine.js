@@ -452,7 +452,17 @@ FM.colorScore = (item, coloring, quiz) => {
     const fitC = 1 - Math.min(1, Math.abs(gc - coloring.contrast) / 60);
     score = 0.85 * score + 0.15 * fitC;
   }
-  return { score, why: [`${Math.round(score * 100)}% match to your ${coloring.season} palette`], swatches: cols.map(c => c.hex), totalShare };
+  const why = [`${Math.round(score * 100)}% match to your ${coloring.season} palette`];
+  // colors from the user's own inspiration photos pull the score toward what they already wear
+  if (quiz.inspo?.length) {
+    const ins = quiz.inspo.map(c => ({ lab: FM.hexToLab(c.hex), w: c.share }));
+    let m = 0;
+    for (const c of cols) m += c.share * Math.max(...ins.map(i => 1 / (1 + (FM.deltaE(c.lab, i.lab) / 12) ** 2) * (0.6 + 0.4 * Math.min(1, i.w * 4))));
+    m /= totalShare;
+    score = 0.6 * score + 0.4 * m;
+    if (m > 0.6) why.push('looks like the photos you uploaded');
+  }
+  return { score, why, swatches: cols.map(c => c.hex), totalShare };
 };
 
 FM.priceScore = (item, quiz) => {

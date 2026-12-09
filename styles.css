@@ -213,3 +213,53 @@ kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font-si
   .hero-row .hero::before { inset: 0 0 50% 0; } .hero-row .hero::after { inset: 50% 0 0 0; width: auto; height: 1px; }
   .axis-nav button { padding: 0 12px; font-size: 12px; }
 }
+
+/* ---------- header without nav ---------- */
+button.brand { background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; }
+.actions { gap: 10px; }
+.back { margin-bottom: 14px; padding: 7px 12px !important; font-size: 13px !important; }
+
+/* ---------- 3D polo panel ---------- */
+.polo { padding: 18px 20px; gap: 10px; font: 13px/1.4 var(--sans); background: radial-gradient(ellipse at 50% 42%, rgba(120,80,45,.35), transparent 65%), var(--card); }
+.polo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.polo-head span { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.polo-head b { font: 400 15px var(--display); text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.polo-stage { position: relative; flex: 1; min-height: 0; margin: 0 -20px; }
+.polo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.polo-stage.no3d { display: none; }
+.polo-call { position: absolute; left: 20px; top: 10px; opacity: 0; transform: translateY(6px); transition: opacity .6s, transform .6s; pointer-events: none; }
+.polo-call.show { opacity: 1; transform: none; }
+.polo-call small { display: block; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--caramel); }
+.polo-call strong { display: block; font: 400 52px/1 var(--display); margin: 2px 0; }
+.polo-call em { font-style: normal; color: var(--muted); font-size: 12px; }
+.polo-verdict { position: absolute; right: 20px; bottom: 8px; text-align: right; opacity: 0; transition: opacity .6s; max-width: 70%; }
+.polo-verdict.show { opacity: 1; }
+.polo-verdict span { display: block; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.polo-verdict strong { font: 400 56px/1 var(--display); }
+.polo-list { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 2px; }
+.polo-list li { display: grid; grid-template-columns: 1fr auto 104px 10px; gap: 10px; align-items: baseline; color: var(--muted); transition: color .4s; }
+.polo-list li span { font-size: 13px; }
+.polo-list li b { font: 400 19px/1.25 var(--display); color: var(--ink); opacity: .45; }
+.polo-list li small { font-size: 11.5px; text-align: right; }
+.polo-list li i { width: 7px; height: 7px; border-radius: 50%; align-self: center; }
+.polo-list li i.good { background: var(--good); } .polo-list li i.mid { background: var(--mid); } .polo-list li i.bad { background: var(--bad); }
+.polo-list li.on, .polo-list li.done { color: var(--ink); } .polo-list li.on b, .polo-list li.done b { opacity: 1; }
+.polo-list li.on span::before { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--caramel); vertical-align: middle; margin-right: 8px; }
+
+/* ---------- inspiration ---------- */
+h3.first { margin-top: 4px; }
+.inspo { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.inspo-add { width: 96px; height: 120px; border: 1px dashed rgba(255,240,207,.35); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: var(--muted); font-size: 12px; transition: border-color .2s, color .2s; }
+.inspo-add span { font: 400 30px/1 var(--display); color: var(--ink); }
+.inspo-add:hover { border-color: var(--ink); color: var(--ink); }
+.inspo-grid { display: contents; }
+.inspo-grid figure { position: relative; margin: 0; width: 96px; height: 120px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.inspo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.inspo-grid button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(20,14,9,.75); color: var(--ink); cursor: pointer; line-height: 1; }
+#inspoPalette:empty { display: none; }
+#inspoPalette i { width: 28px; height: 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chips button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 3px; padding: 5px 10px; font: 500 13px var(--sans); cursor: pointer; }
+.chips button:hover { border-color: var(--ink); }
+.chips button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.selfie canvas[hidden] { display: none; } .coloring { margin-bottom: 14px; }

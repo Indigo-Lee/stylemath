@@ -47,7 +47,8 @@ function showTab(name) {
 }
 $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $$('[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
-$('#toNumbers').onclick = () => showTab('numbers');
+$('#toNext').onclick = () => showTab(items.length ? 'feed' : 'shop');
+$('#home').onclick = () => showTab('profile');
 
 // ------------------------------------------------------------------ profile form
 function unitOf(kind) { const metric = profile.units === 'metric'; return kind === 'len' ? (metric ? 'cm' : 'in') : kind === 'wt' ? (metric ? 'kg' : 'lb') : ''; }
@@ -123,6 +124,56 @@ $('#selfieCanvas').onclick = e => {
   $('#' + pickTarget).value = FM.rgbToHex(avg); readForm();
   const order = ['skin', 'hair', 'eye'], next = order[(order.indexOf(pickTarget) + 1) % 3];
   $(`#pickWhat [data-pick="${next}"]`).click();
+};
+
+// ------------------------------------------------------------------ inspiration: photos + brands you already like
+const POPULAR_BRANDS = ['Ralph Lauren', 'Carhartt', "Levi's", 'Stüssy', 'Patagonia', 'Nike', 'Arc\'teryx', 'The North Face', 'Dickies', 'Supreme', 'Polo Sport', 'Tommy Hilfiger', 'Champion', 'Adidas', 'Brandy Melville', 'Urban Outfitters', 'Reformation', 'Zara', 'Diesel', 'Ed Hardy', 'True Religion', 'Vivienne Westwood', 'Miu Miu', 'Free People'];
+const brandList = () => ($('#brandsLove').value || '').split(',').map(s => s.trim()).filter(Boolean);
+function renderBrandChips() {
+  const have = brandList().map(b => b.toLowerCase());
+  const all = [...new Set([...POPULAR_BRANDS, ...brandList()])];
+  $('#brandChips').innerHTML = all.map(b => `<button type="button" class="${have.includes(b.toLowerCase()) ? 'on' : ''}" data-brand="${b.replace(/"/g, '&quot;')}">${b}</button>`).join('');
+}
+$('#brandChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-brand]'); if (!b) return;
+  const name = b.dataset.brand, list = brandList(), i = list.findIndex(x => x.toLowerCase() === name.toLowerCase());
+  if (i >= 0) list.splice(i, 1); else list.push(name);
+  $('#brandsLove').value = list.join(', '); readForm(); renderBrandChips();
+});
+$('#brandsLove').addEventListener('change', renderBrandChips);
+
+function mergeInspoColors(imgs) {
+  // pool every photo's dominant colors, then merge near-duplicates (ΔE2000 < 10)
+  const pool = imgs.flatMap(im => im.colors.map(c => ({ hex: c.hex, lab: FM.hexToLab(c.hex), share: c.share / imgs.length }))).sort((a, b) => b.share - a.share);
+  const out = [];
+  for (const c of pool) { const m = out.find(o => FM.deltaE(o.lab, c.lab) < 10); if (m) m.share += c.share; else out.push({ ...c }); }
+  return out.sort((a, b) => b.share - a.share).slice(0, 10).map(({ hex, share }) => ({ hex, share: +share.toFixed(3) }));
+}
+function renderInspo() {
+  const q = profile.quiz, imgs = q.inspoImgs || [];
+  $('#inspoGrid').innerHTML = imgs.map((im, i) => `<figure><img src="${im.thumb}" alt=""><button type="button" data-rm="${i}" aria-label="Remove">×</button></figure>`).join('');
+  $('#inspoPalette').innerHTML = (q.inspo || []).map(c => `<i title="${c.hex}" style="background:${c.hex}"></i>`).join('');
+}
+$('#inspoGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const q = profile.quiz; q.inspoImgs.splice(+b.dataset.rm, 1); q.inspo = mergeInspoColors(q.inspoImgs);
+  store.set('profile', profile); renderInspo();
+});
+$('#inspoFiles').onchange = async e => {
+  const q = profile.quiz; q.inspoImgs = q.inspoImgs || [];
+  for (const f of [...e.target.files].slice(0, 12)) {
+    const img = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = URL.createObjectURL(f); });
+    if (!img) continue;
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 96; g.drawImage(img, 0, 0, 96, 96);
+    const colors = FM.garmentColors(g.getImageData(0, 0, 96, 96).data, 96, 96).map(x => ({ hex: x.hex, share: x.share }));
+    const t = document.createElement('canvas'), s = 160 / Math.max(img.width, img.height);
+    t.width = Math.round(img.width * s); t.height = Math.round(img.height * s); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+    URL.revokeObjectURL(img.src);
+    q.inspoImgs.push({ thumb: t.toDataURL('image/jpeg', .7), colors });
+  }
+  q.inspoImgs = q.inspoImgs.slice(-12); q.inspo = mergeInspoColors(q.inspoImgs);
+  store.set('profile', profile); renderInspo(); e.target.value = '';
 };
 
 // ------------------------------------------------------------------ analysis
@@ -290,7 +341,7 @@ $('#grid').addEventListener('click', e => {
   renderFeed();
 });
 $('#fCat').onchange = renderFeed; $('#fSort').onchange = renderFeed;
-function updateCount() { $('#feedCount').textContent = items.length || ''; }
+function updateCount() { $('#toNext').textContent = items.length ? `See my ${items.length} picks ↗` : 'Start searching ↗'; }
 
 // quick rater: asks about the listings the model is least sure about
 let queue = [], qi = 0;
@@ -327,7 +378,7 @@ items.forEach(it => {
   if (/full price|price drop/i.test(it.size || '')) it.size = '';
   delete it.feats;
 });
-buildForm(); fillForm(); updateCount();
+buildForm(); fillForm(); updateCount(); renderBrandChips(); renderInspo();
 if (location.hash.startsWith('#import=')) {
   try {
     const data = JSON.parse(decodeURIComponent(location.hash.slice(8)));
