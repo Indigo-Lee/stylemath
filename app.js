@@ -38,7 +38,8 @@ let model = new FM.Model(store.get('model', null));
 // ------------------------------------------------------------------ tabs
 function showTab(name) {
   $$('.tab').forEach(t => t.classList.toggle('on', t.id === name));
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  const tabBtns = $$('#tabs button'), at = tabBtns.findIndex(b => b.dataset.tab === name);
+  tabBtns.forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('past', i < at); });
   if (name === 'numbers') renderNumbers();
   if (name === 'shop') renderShop();
   if (name === 'feed') renderFeed();

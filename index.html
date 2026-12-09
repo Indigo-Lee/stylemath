@@ -7,30 +7,42 @@
 <meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796846885">
-<script src="bg.js?v=1796846885"></script>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1796847359">
+<script src="bg.js?v=1796847359"></script>
 </head>
 <body>
 <header class="top">
   <div class="brand">STYLEMATH</div>
-  <nav id="tabs">
-    <button data-tab="profile" class="on">1 · You</button>
-    <button data-tab="numbers">2 · Your numbers</button>
-    <button data-tab="shop">3 · Shop</button>
-    <button data-tab="feed">4 · Picks <span id="feedCount" class="pill"></span></button>
+  <nav id="tabs" class="axis-nav">
+    <button data-tab="profile" class="on"><i></i><span>You</span></button>
+    <button data-tab="numbers"><i></i><span>Your numbers</span></button>
+    <button data-tab="shop"><i></i><span>Shop</span></button>
+    <button data-tab="feed"><i></i><span>Picks <em id="feedCount" class="pill"></em></span></button>
   </nav>
 </header>
 
 <main>
   <!-- PROFILE -->
   <section id="profile" class="tab on">
+    <div class="hero-row">
     <div class="hero">
       <h1 class="w w1">Style</h1>
-      <p class="note">Every field is optional. More data means better math. Nothing leaves this browser.</p>
-      <div class="sub"><p>Secondhand clothes ranked by your<br>body, your coloring and your taste</p>
-        <a class="cta" href="#bodyCard">Start measuring ↗</a></div>
+      <div class="sub"><p>Proven fashion advice</p>
+        <a class="cta" href="#bodyCard">Start searching ↗</a></div>
       <h1 class="w w2">Math</h1>
+    </div>
+    <aside class="scan" aria-hidden="true">
+      <div class="scan-head"><span class="live"></span><span>Scanning Depop</span><b><span id="scN">0</span> / 80</b></div>
+      <div class="scan-bar"><i id="scBar"></i></div>
+      <div class="scan-item">
+        <div class="scan-ph" id="scPh"></div>
+        <div class="scan-meta"><div class="scan-t" id="scT"></div><div class="scan-s" id="scS"></div></div>
+        <div class="scan-score" id="scScore"></div>
+      </div>
+      <ol class="scan-log" id="scLog"></ol>
+      <div class="scan-rank"><h3>Best for you so far</h3><ol id="scRank"></ol></div>
+    </aside>
     </div>
 
     <div class="card">
@@ -45,7 +57,6 @@
 
     <div class="card" id="bodyCard">
       <h2>Body measurements</h2>
-      <p class="hint">Use a soft tape measure over thin clothes. Keep it snug, not tight.</p>
       <div class="grid" id="bodyFields"></div>
     </div>
 
@@ -165,7 +176,8 @@
   </div>
 </div>
 
-<script src="engine.js?v=1796846885"></script>
-<script src="app.js?v=1796846885"></script>
+<script src="engine.js?v=1796847359"></script>
+<script src="app.js?v=1796847359"></script>
+<script src="scan.js?v=1796847359"></script>
 </body>
 </html>
