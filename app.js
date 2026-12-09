@@ -55,7 +55,7 @@ function fromDisplay(v, kind) { if (v === '' || v == null) return ''; v = +v; if
 
 function buildForm() {
   $('#bodyFields').innerHTML = BODY_FIELDS.map(([k, label, kind, hint]) =>
-    `<label>${label}<div class="field-unit"><input type="number" inputmode="decimal" step="0.1" min="0" data-body="${k}" data-kind="${kind}"><span>${unitOf(kind)}</span></div>${hint ? `<small>${hint}</small>` : ''}</label>`).join('');
+    `<label>${label}<div class="field-unit"><input type="text" inputmode="decimal" autocomplete="off" data-body="${k}" data-kind="${kind}"><span>${unitOf(kind)}</span></div>${hint ? `<small>${hint}</small>` : ''}</label>`).join('');
   $('#archetypes').innerHTML = Object.entries(FM.ARCHETYPES).map(([a, words]) =>
     `<div class="a">${a} <small>${words.slice(0, 4).join(', ')}…</small><div class="seg" data-arch="${a}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('');
   $('#patterns').innerHTML = Object.keys(FM.PATTERNS).map(p =>
@@ -335,5 +335,5 @@ if (location.hash.startsWith('#import=')) {
   } catch (e) { console.error('Import failed', e); }
 }
 
-// scrolling over a focused number field shouldn't change its value
-document.addEventListener('wheel', e => { if (document.activeElement?.type === 'number' && e.target === document.activeElement) document.activeElement.blur(); }, { passive: true });
+// numeric-only text fields (no spinner arrows in any browser)
+document.addEventListener('input', e => { const el = e.target; if (el.matches?.('input[inputmode="decimal"]')) { const v = el.value.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'); if (v !== el.value) el.value = v; } });
