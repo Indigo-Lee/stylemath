@@ -292,3 +292,5 @@ h3.first { margin-top: 4px; }
 .shot video { top: -9%; height: 109%; }
 .shot #rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .shot .polo-call { top: 22px; z-index: 1; }
+
+.hero-row .hero .sub p.blurb { font: 400 clamp(13px, 1.45cqw, 15px)/1.45 var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); opacity: .85; max-width: 34ch; margin: -6px 0 18px; }
