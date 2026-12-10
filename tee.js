@@ -95,6 +95,9 @@
 
   // ---------- shirt silhouette from the live video frame ----------
   const video = cv.parentElement.querySelector('video');
+  // play the shirt at 70% speed (re-applied on load, since some browsers reset it)
+  const slow = () => { if (video) { video.defaultPlaybackRate = .7; video.playbackRate = .7; } };
+  slow(); video?.addEventListener('loadeddata', slow); video?.addEventListener('play', slow);
   const layer = document.createElement('canvas'), lg = layer.getContext('2d');
   const mc = document.createElement('canvas'), mx = mc.getContext('2d', { willReadFrequently: true });
   function shirtMask() {
@@ -133,7 +136,7 @@
     if (!visible()) return;
     resize();
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const t = now / 1000;
+    const t = now / 1000 * .65; // slowed: rings drift at 65% speed
     // back halves go on their own layer, then the shirt's silhouette is cut out of it,
     // so the tape disappears behind the shirt instead of floating over it
     if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
