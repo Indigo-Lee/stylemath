@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796884101">
+<link rel="stylesheet" href="styles.css?v=1796884882">
 <script src="bg.js?v=1796857650"></script>
 </head>
 <body>
@@ -48,18 +48,13 @@
       <div class="bmap-opts"><label>Units
           <select id="units"><option value="imperial">Inches / pounds</option><option value="metric">Centimeters / kilograms</option></select></label><label>Shop for
           <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label></div>
-      <p class="hint">Tap a dot to see where the tape goes. Dots get a check once they're filled in, and the figure reshapes to your numbers.</p>
       <div class="bmap">
+        <div class="bmap-col left" id="bmapLeft"></div>
         <div class="bmap-fig"><svg id="figure" viewBox="0 0 240 440" role="img" aria-label="Body figure with measurement points"></svg></div>
-        <div class="bmap-detail">
-          <small class="eyebrow">Selected · <span id="bmapPos"></span></small>
-          <h3 id="bmapLabel"></h3>
-          <p class="hint" id="bmapHint"></p>
-          <div class="field-unit"><input id="bmapInput" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="bmapLabel"><span id="bmapUnit"></span></div>
-          <div class="bmap-nav"><button type="button" class="ghost" id="bmapPrev">← Back</button><button type="button" class="primary" id="bmapNext">Next →</button></div>
-          <div class="bmap-chips" id="bmapChips"></div>
-        </div>
+        <div class="bmap-col right" id="bmapRight"></div>
+        <svg class="bmap-leads" id="bmapLeads" aria-hidden="true"></svg>
       </div>
+      <div class="bmap-tip"><b id="bmapLabel"></b><span id="bmapHint"></span></div>
     </div>
 
     <div class="card">
@@ -194,7 +189,7 @@
 
 <script src="engine.js?v=1796857650"></script>
 <script src="app.js?v=1796874301"></script>
-<script src="bodymap.js?v=1796884174"></script>
+<script src="bodymap.js?v=1796884864"></script>
 <script src="tee.js?v=1796874301"></script>
 </body>
 </html>

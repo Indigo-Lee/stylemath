@@ -90,30 +90,31 @@
     return `<path class="fig" d="${d}"/><circle class="fig" cx="${f1(g.head.c[0])}" cy="${f1(g.head.c[1])}" r="${f1(g.head.r)}"/>`;
   }
 
-  // where each dot sits, and the guide drawn when it's selected
+  // where each dot sits, and the guide drawn when it's selected.
+  // Dots sit on the side their label lives on, so the leader lines never cross the body.
   function anchors(g) {
-    const T = g.T, k = g.k, U = g.U;
+    const T = g.T, k = g.k;
     const ring = (y, w) => ({ type: 'ring', y: T([0, y])[1], w: w * k + 3 });
     const ringAt = (pt, w) => ({ type: 'ringAt', c: T(pt), w: w * k + 3 });
     const hx = -(g.sh + 24) * k;
     return {
-      height: { at: T([0, 11]), guide: { type: 'line', pts: [[hx, g.top], [hx, g.feet]] } },
-      weight: { at: T([0, 259]), guide: { type: 'line', pts: [T([-34, 255]), T([34, 255])] } },
-      neck: { at: T([0, 43]), guide: ring(43, g.neck * .75) },
-      shoulders: { at: T([g.sh * .62, 55]), guide: { type: 'line', pts: [T([-g.sh, 56]), T([g.sh, 56])] } },
-      chest: { at: T([0, 78]), guide: ring(78, g.cw) },
-      torso: { at: T([-g.cw * .55, (62 + g.wy) / 2 + 2]), guide: { type: 'line', pts: [T([-g.neck * .9, 50]), T([-g.ww * .55, g.wy])] } },
-      waist: { at: T([0, g.wy]), guide: ring(g.wy, g.ww) },
-      pantWaist: { at: T([0, g.py]), guide: ring(g.py, g.pw) },
-      hips: { at: T([0, g.hy]), guide: ring(g.hy, g.hw) },
+      height: { at: T([-4, 12]), guide: { type: 'line', pts: [[hx, g.top], [hx, g.feet]] } },
+      neck: { at: T([-g.neck * .45, 43]), guide: ring(43, g.neck * .75) },
+      chest: { at: T([-g.cw * .42, 78]), guide: ring(78, g.cw) },
+      torso: { at: T([-g.cw * .6, (62 + g.wy) / 2 + 4]), guide: { type: 'line', pts: [T([-g.neck * .9, 50]), T([-g.ww * .6, g.wy])] } },
       sleeve: { at: g.armL.at(.5), guide: { type: 'line', pts: [g.armL.J, g.armL.tip] } },
-      bicep: { at: g.armR.at(.28), guide: { type: 'ringAt', c: g.armR.at(.28), w: 7 * k } },
-      wrist: { at: g.armR.at(.86), guide: { type: 'ringAt', c: g.armR.at(.86), w: 6 * k } },
       armSpan: { at: g.armL.tip, guide: { type: 'line', pts: [g.armL.tip, g.armL.J, g.armR.J, g.armR.tip] } },
       inseam: { at: T([-6, g.cy + (250 - g.cy) * .42]), guide: { type: 'line', pts: [T([-1, g.cy + 2]), T([-6, 248])] } },
+      footLength: { at: T([-(g.fo + 6) / 2, 245]), guide: { type: 'line', pts: [T([-g.fo, 253]), T([-6, 253])] } },
+      weight: { at: T([-3, 259]), guide: { type: 'line', pts: [T([-34, 255]), T([34, 255])] } },
+      shoulders: { at: T([g.sh * .62, 55]), guide: { type: 'line', pts: [T([-g.sh, 56]), T([g.sh, 56])] } },
+      bicep: { at: g.armR.at(.28), guide: { type: 'ringAt', c: g.armR.at(.28), w: 7 * k } },
+      waist: { at: T([g.ww * .45, g.wy]), guide: ring(g.wy, g.ww) },
+      wrist: { at: g.armR.at(.86), guide: { type: 'ringAt', c: g.armR.at(.86), w: 6 * k } },
+      pantWaist: { at: T([g.pw * .45, g.py]), guide: ring(g.py, g.pw) },
+      hips: { at: T([g.hw * .45, g.hy]), guide: ring(g.hy, g.hw) },
       thigh: { at: T([g.thO * .52, g.thY]), guide: ringAt([g.thO * .52, g.thY], g.thO * .5) },
       calf: { at: T([g.caO * .6, g.caY]), guide: ringAt([g.caO * .6, g.caY], g.caO * .42) },
-      footLength: { at: T([-(g.fo + 6) / 2, 245]), guide: { type: 'line', pts: [T([-g.fo, 253]), T([-6, 253])] } },
       shoe: { at: T([(g.fo + 6) / 2, 245]), guide: { type: 'glow' } },
     };
   }
@@ -131,23 +132,22 @@
     const g = geom(p);
     shape.innerHTML = figureMarkup(g);
     const A = anchors(g);
-    // guide for the selected measurement
     guides.innerHTML = '';
     const gd = A[sel].guide;
     if (gd.type === 'ring') el('ellipse', { cx: 0, cy: gd.y, rx: gd.w, ry: 4 * g.U }, guides);
     if (gd.type === 'ringAt') el('ellipse', { cx: gd.c[0], cy: gd.c[1], rx: gd.w, ry: 3.2 * g.U }, guides);
     if (gd.type === 'line') el('polyline', { points: gd.pts.map(q => q.join(',')).join(' ') }, guides);
     if (gd.type === 'glow') el('circle', { cx: A[sel].at[0], cy: A[sel].at[1], r: 13, class: 'glow' }, guides);
-    // dots
     dots.innerHTML = '';
     for (const k of ORDER) {
       const [x, y] = A[k].at, done = has(k), on = k === sel;
-      const d = el('g', { class: `dot${done ? ' done' : ''}${on ? ' on' : ''}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, 'data-k': k, tabindex: 0, role: 'button', 'aria-label': `${META[k].label}${done ? ', filled in' : ''}` }, dots);
-      el('circle', { r: 10, class: 'hit' }, d);
-      if (on) el('circle', { r: 8.5, class: 'halo' }, d);
-      el('circle', { r: done ? 5.8 : 4.2, class: 'pt' }, d);
-      if (done) el('path', { d: 'M-2.6 0.2 L-0.8 2 L2.8 -1.9', class: 'tick' }, d);
+      const d = el('g', { class: `dot${done ? ' done' : ''}${on ? ' on' : ''}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, 'data-k': k }, dots);
+      el('circle', { r: 9, class: 'hit' }, d);
+      if (on) el('circle', { r: 7.5, class: 'halo' }, d);
+      el('circle', { r: done ? 4.8 : 3.4, class: 'pt' }, d);
+      if (done) el('path', { d: 'M-2.2 0.1 L-0.7 1.6 L2.3 -1.6', class: 'tick' }, d);
     }
+    leaders();
   }
   function animate() {
     cancelAnimationFrame(raf);
@@ -160,50 +160,78 @@
     step();
   }
 
-  // ---------- detail panel ----------
+  // ---------- side rows (2K-style) ----------
   const $id = id => document.getElementById(id);
-  const input = $id('bmapInput');
+  const LEFT = ['height', 'neck', 'chest', 'torso', 'sleeve', 'armSpan', 'inseam', 'footLength', 'weight'];
+  const RIGHT = ['shoulders', 'bicep', 'waist', 'wrist', 'pantWaist', 'hips', 'thigh', 'calf', 'shoe'];
+  const SHORT = { height: 'Height', weight: 'Weight', chest: 'Chest', waist: 'Waist', pantWaist: 'Pant waist', hips: 'Hips', shoulders: 'Shoulders', neck: 'Neck', sleeve: 'Sleeve', bicep: 'Bicep', wrist: 'Wrist', armSpan: 'Arm span', torso: 'Torso', inseam: 'Inseam', thigh: 'Thigh', calf: 'Calf', footLength: 'Foot', shoe: 'Shoe size' };
+  const TAB = [...LEFT, ...RIGHT]; // Enter walks down the left column, then the right
   function fmtVal(k) {
     if (!has(k)) return '';
     const v = toDisplay(+profile.body[k], META[k].kind);
     return (+(+v).toFixed(1)).toString();
   }
-  function renderDetail() {
-    const m = META[sel], i = ORDER.indexOf(sel);
-    $id('bmapLabel').textContent = m.label;
-    $id('bmapHint').textContent = m.hint;
-    $id('bmapUnit').textContent = unitOf(m.kind);
-    $id('bmapPos').textContent = `${i + 1} of ${ORDER.length}`;
-    if (document.activeElement !== input) input.value = fmtVal(sel);
-    $id('bmapPrev').disabled = i === 0;
-    $id('bmapNext').textContent = i === ORDER.length - 1 ? 'Done ✓' : 'Next →';
-    const n = ORDER.filter(has).length;
-    $id('bmapCount').textContent = `${n} of ${ORDER.length} measured`;
-    $id('bmapChips').innerHTML = ORDER.map(k => `<button type="button" data-k="${k}" class="${has(k) ? 'done' : ''}${k === sel ? ' on' : ''}">${has(k) ? '✓ ' : ''}${META[k].label.replace(/ \(.*\)/, '')}${has(k) ? ` <b>${fmtVal(k)}</b>` : ''}</button>`).join('');
+  const rowHTML = k => `<div class="bm-row" data-k="${k}"><span class="bm-l"><i class="bm-ck">✓</i>${SHORT[k]}</span><span class="bm-v"><input type="text" inputmode="decimal" autocomplete="off" data-k="${k}" aria-label="${META[k].label}" placeholder="—"><em>${unitOf(META[k].kind)}</em></span></div>`;
+  function buildRows() {
+    $id('bmapLeft').innerHTML = LEFT.map(rowHTML).join('');
+    $id('bmapRight').innerHTML = RIGHT.map(rowHTML).join('');
+    document.querySelectorAll('.bm-row input').forEach(i => { i.value = fmtVal(i.dataset.k); });
+  }
+  function renderRows() {
+    document.querySelectorAll('.bm-row').forEach(r => {
+      const k = r.dataset.k, i = r.querySelector('input');
+      r.classList.toggle('on', k === sel); r.classList.toggle('done', has(k));
+      if (document.activeElement !== i) i.value = fmtVal(k);
+    });
+    $id('bmapLabel').textContent = META[sel].label;
+    $id('bmapHint').textContent = META[sel].hint;
+    $id('bmapCount').textContent = `${ORDER.filter(has).length} of ${ORDER.length} measured`;
+  }
+  // leader lines: from each row's inner edge, a short level run, then straight to its dot
+  const leads = $id('bmapLeads'), wrap = svg.closest('.bmap');
+  function leaders() {
+    if (!leads || getComputedStyle(leads).display === 'none') return;
+    const W = wrap.getBoundingClientRect();
+    leads.setAttribute('viewBox', `0 0 ${W.width} ${W.height}`);
+    let out = '';
+    document.querySelectorAll('.bm-row').forEach(r => {
+      const k = r.dataset.k, d = dots.querySelector(`[data-k="${k}"] .pt`); if (!d) return;
+      const rb = r.getBoundingClientRect(), db = d.getBoundingClientRect(), left = LEFT.includes(k);
+      const x0 = (left ? rb.right : rb.left) - W.left, y0 = rb.top + rb.height / 2 - W.top;
+      const x1 = x0 + (left ? 14 : -14), dx = db.left + db.width / 2 - W.left, dy = db.top + db.height / 2 - W.top;
+      out += `<polyline class="${k === sel ? 'on' : has(k) ? 'done' : ''}" points="${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y0.toFixed(1)} ${dx.toFixed(1)},${dy.toFixed(1)}"/>`;
+    });
+    leads.innerHTML = out;
   }
   function select(k, focus) {
-    sel = k; renderDetail(); input.value = fmtVal(k); draw(cur);
-    if (focus) input.focus({ preventScroll: true });
+    sel = k; renderRows(); draw(cur);
+    if (focus) { const i = document.querySelector(`.bm-row input[data-k="${k}"]`); i.focus({ preventScroll: true }); i.select(); }
   }
-  function refresh() { target = shapeParams(); if (!cur) cur = { ...target }; renderDetail(); animate(); }
-  window.bodyMapRefresh = refresh;
+  function refresh(rebuild) { target = shapeParams(); if (!cur) cur = { ...target }; if (rebuild) buildRows(); renderRows(); animate(); }
+  window.bodyMapRefresh = () => refresh(true);
 
-  input.addEventListener('input', () => {
-    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-    const v = input.value === '' ? '' : fromDisplay(input.value, META[sel].kind);
-    profile.body[sel] = v === '' || isNaN(v) ? '' : v;
+  wrap.addEventListener('input', e => {
+    const i = e.target.closest('.bm-row input'); if (!i) return;
+    const k = i.dataset.k;
+    i.value = i.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    const v = i.value === '' ? '' : fromDisplay(i.value, META[k].kind);
+    profile.body[k] = v === '' || isNaN(v) ? '' : v;
     store.set('profile', profile);
-    refresh();
+    sel = k; refresh();
   });
-  const go = d => { const i = ORDER.indexOf(sel) + d; if (i >= 0 && i < ORDER.length) select(ORDER[i], true); };
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(1); } });
-  $id('bmapPrev').onclick = () => go(-1);
-  $id('bmapNext').onclick = () => { const i = ORDER.indexOf(sel); if (i === ORDER.length - 1) { const nx = ORDER.find(k => !has(k)); if (nx) select(nx, true); } else go(1); };
-  $id('bmapChips').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) select(b.dataset.k, true); });
-  svg.addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) select(d.dataset.k, true); });
-  svg.addEventListener('keydown', e => { const d = e.target.closest('.dot'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(d.dataset.k, true); } });
+  wrap.addEventListener('focusin', e => { const i = e.target.closest('.bm-row input'); if (i && i.dataset.k !== sel) select(i.dataset.k); });
+  wrap.addEventListener('keydown', e => {
+    const i = e.target.closest('.bm-row input'); if (!i || e.key !== 'Enter') return;
+    e.preventDefault(); const n = TAB[TAB.indexOf(i.dataset.k) + 1]; if (n) select(n, true); else i.blur();
+  });
+  wrap.addEventListener('click', e => {
+    const r = e.target.closest('.bm-row'); if (r && !e.target.closest('input')) return select(r.dataset.k, true);
+    const d = e.target.closest('.dot'); if (d) select(d.dataset.k, true);
+  });
+  new ResizeObserver(() => leaders()).observe(wrap); // also catches the tab becoming visible
+  if (document.fonts) document.fonts.ready.then(leaders);
 
-  refresh();
+  refresh(true);
 
   // ================= Detect your colors =================
   const stage = $id('cpStage'), cv = $id('selfieCanvas'), cx = cv.getContext('2d', { willReadFrequently: true });
