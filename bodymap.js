@@ -46,44 +46,46 @@
   }
 
   // ---------- geometry ----------
+  // A simple mannequin: one smooth torso shape, limbs as tapered capsules with round joints,
+  // so shoulders, elbows and knees always connect cleanly whatever the numbers are.
   function geom(p) {
-    const feet = 428, H = 400 * p.H, U = H / 400, top = feet - H;
-    const headR = 23 * U, headCy = top + headR;
-    const shoulderY = top + 70 * U, neckTop = headCy + headR - 6 * U;
-    const nw = 8 * U * p.neck, sw = 44 * U * p.shoulders;
-    const chestY = shoulderY + 30 * U, cw = 36 * U * p.chest;
-    const waistY = shoulderY + 76 * U * p.torso, ww = 29 * U * p.waist;
-    const crotchY = feet - 176 * U * p.inseam;
-    const pantY = Math.min(waistY + 18 * U, crotchY - 34 * U), pw = 31 * U * p.pantWaist;
-    const hipY = Math.max(pantY + 12 * U, crotchY - 18 * U), hw = 36 * U * p.hips;
-    const tw = 28 * U * p.thigh, kneeY = crotchY + (feet - crotchY) * .47, calfY = kneeY + (feet - crotchY) * .17, ankY = feet - 12 * U;
-    const legC = 2.5 * U + tw / 2; // leg centerline at the top
-    const kw = 16 * U * (.5 + .5 * p.thigh), cfw = 19 * U * p.calf, aw = 8 * U;
-    const kc = legC * .92, cc = legC * .86, ac = legC * .8;
-    const torsoPts = s => [
-      [s * nw, neckTop + 4 * U], [s * nw * 1.15, shoulderY - 8 * U], [s * sw, shoulderY + 2 * U], [s * Math.max(cw, sw * .92), chestY],
-      [s * ww, waistY], [s * pw, pantY], [s * hw, hipY],
-      [s * (legC + tw / 2), crotchY + 14 * U], [s * (kc + kw / 2), kneeY], [s * (cc + cfw / 2), calfY], [s * (ac + aw / 2), ankY],
-      [s * (ac + aw / 2 + 2 * U), feet], [s * (ac - aw / 2 - 1 * U), feet],
-      [s * (ac - aw / 2), ankY], [s * (cc - cfw / 2), calfY], [s * (kc - kw / 2), kneeY], [s * Math.max(2.5 * U, legC - tw / 2), crotchY + 14 * U],
+    const feet = 430, H = 404 * p.H, U = H / 400, top = feet - H;
+    const headR = 21 * U, headCy = top + headR + 1 * U;
+    const neckTop = headCy + headR * .72, shoulderY = top + 66 * U;
+    const nw = 7.5 * U * p.neck, sw = 41 * U * p.shoulders;
+    const chestY = shoulderY + 30 * U, cw = 33 * U * p.chest;
+    const waistY = shoulderY + 82 * U * p.torso, ww = 28.5 * U * p.waist;
+    const crotchY = feet - 184 * U * p.inseam;
+    const pantY = Math.min(waistY + 16 * U, crotchY - 40 * U), pw = 29.5 * U * p.pantWaist;
+    const hipY = Math.max(pantY + 14 * U, crotchY - 22 * U), hw = 33 * U * p.hips;
+
+    // legs
+    const thR = 13 * U * p.thigh, kneeR = 7.8 * U * (.6 + .4 * p.thigh), calfR = 8.4 * U * p.calf, ankR = 3.8 * U;
+    const legX = Math.max(thR + 1.5 * U, hw - thR * 1.02);
+    const kneeY = crotchY + (feet - crotchY) * .47, ankY = feet - 9 * U;
+    const leg = s => ({
+      hip: [s * legX, hipY + 6 * U], knee: [s * legX * .8, kneeY], calf: [s * legX * .76, kneeY + (ankY - kneeY) * .3], ank: [s * legX * .7, ankY],
+    });
+
+    // torso: right half top→bottom, mirrored for the left
+    const half = [
+      [nw, neckTop], [nw * 1.08, shoulderY - 8 * U], [sw - 9 * U, shoulderY - 3.5 * U], [sw - 1 * U, shoulderY + 7 * U],
+      [Math.max(cw, sw * .84), chestY + 2 * U], [ww, waistY], [pw, pantY], [hw, hipY], [hw * .9, crotchY - 4 * U], [legX * .35, crotchY + 2 * U],
     ];
-    const R = torsoPts(1), L = torsoPts(-1).reverse();
-    // walk: right side top→foot→inner leg, crotch, left inner leg→foot→left side top
-    const loop = [...R, [0, crotchY + 2 * U], ...L];
-    // arms hang slightly out from the shoulder
-    const armLen = 172 * U * p.arm;
-    // swing the arms out far enough to clear the chest and hips, however wide they get
-    const clear = (y, w) => Math.atan2(w + 11 * U - (sw - 6 * U), Math.max(1, y - shoulderY));
-    const ang = Math.max(.17, clear(chestY + 14 * U, Math.max(cw, sw * .92)), clear(waistY, ww), clear(hipY, hw) * .95);
+    const loop = [...half, ...half.map(([x, y]) => [-x, y]).reverse()];
+
+    // arms swing out just enough to clear the chest, waist and hips
+    const bR = 9.4 * U * p.bicep, eR = 7 * U * (.55 + .45 * p.bicep), wR = 4.6 * U * p.wrist;
+    const jx = sw - 8 * U, jy = shoulderY + 9 * U, armLen = 168 * U * p.arm;
+    const clear = (y, w) => Math.atan2(w + bR * .9 + 1 * U - jx, Math.max(1, y - jy));
+    const ang = Math.max(.12, clear(chestY + 16 * U, Math.max(cw, sw * .84)), clear(waistY, ww), clear(hipY, hw) * .8);
     const arm = s => {
-      const sx = s * (sw - 6 * U), sy = shoulderY + 6 * U, dx = Math.sin(ang) * s, dy = Math.cos(ang);
-      const bw = 9 * U * p.bicep, ew = 6.5 * U * (.5 + .5 * p.bicep), wrw = 4.2 * U * p.wrist;
-      const pts = (side) => [[0, 10 * U * Math.max(1, p.shoulders * .9)], [.22, bw], [.5, ew], [.88, wrw], [1, 5.5 * U], [1.12, 5 * U], [1.2, 2 * U]]
-        .map(([t, w]) => [sx + dx * armLen * t + side * dy * w, sy + dy * armLen * t - side * dx * w]);
-      const outer = pts(s > 0 ? 1 : -1), inner = pts(s > 0 ? -1 : 1).reverse();
-      return { path: [...outer, ...inner], shoulder: [sx, sy], at: t => [sx + dx * armLen * t, sy + dy * armLen * t] };
+      const dx = Math.sin(ang) * s, dy = Math.cos(ang), J = [s * jx, jy];
+      const at = t => [J[0] + dx * armLen * t, J[1] + dy * armLen * t];
+      return { J, at, E: at(.47), W: at(.92), tip: at(1.08) };
     };
-    return { U, top, feet, headR, headCy, neckTop, shoulderY, chestY, waistY, pantY, hipY, crotchY, kneeY, calfY, ankY, nw, sw, cw, ww, pw, hw, tw, legC, cfw, cc, ac, loop, armR: arm(1), armL: arm(-1) };
+    return { U, top, feet, headR, headCy, neckTop, shoulderY, chestY, waistY, pantY, hipY, crotchY, kneeY, ankY, nw, sw, cw, ww, pw, hw,
+      thR, kneeR, calfR, ankR, bR, eR, wR, legX, loop, legL: leg(-1), legR: leg(1), armL: arm(-1), armR: arm(1), footR: 6.5 * U * p.foot };
   }
 
   // closed Catmull-Rom spline → SVG path
@@ -97,49 +99,66 @@
     }
     return d + 'Z';
   }
+  // tapered capsule between two round joints (drawn as quad + two circles, same fill = seamless)
+  const f1 = v => v.toFixed(1);
+  function capsule(a, ra, b, rb) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    return `<path class="fig" d="M${f1(a[0] + nx * ra)} ${f1(a[1] + ny * ra)}L${f1(b[0] + nx * rb)} ${f1(b[1] + ny * rb)}L${f1(b[0] - nx * rb)} ${f1(b[1] - ny * rb)}L${f1(a[0] - nx * ra)} ${f1(a[1] - ny * ra)}Z"/>`
+      + `<circle class="fig" cx="${f1(a[0])}" cy="${f1(a[1])}" r="${f1(ra)}"/><circle class="fig" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(rb)}"/>`;
+  }
+  function figureMarkup(g) {
+    const U = g.U, out = [];
+    for (const lg of [g.legL, g.legR]) {
+      out.push(capsule(lg.hip, g.thR, lg.knee, g.kneeR), capsule(lg.knee, g.kneeR, lg.calf, g.calfR), capsule(lg.calf, g.calfR, lg.ank, g.ankR));
+      const s = Math.sign(lg.ank[0]);
+      out.push(`<ellipse class="fig" cx="${f1(lg.ank[0] + s * 2 * U)}" cy="${f1(g.feet - 3 * U)}" rx="${f1(g.footR)}" ry="${f1(3.6 * U)}"/>`);
+    }
+    for (const a of [g.armL, g.armR]) {
+      out.push(capsule(a.J, g.bR, a.E, g.eR), capsule(a.E, g.eR, a.W, g.wR), capsule(a.W, g.wR + .8 * U, a.tip, 3.4 * U));
+    }
+    out.push(`<path class="fig" d="${smooth(g.loop, .5)}"/>`);
+    out.push(`<circle class="fig" cx="0" cy="${f1(g.headCy)}" r="${f1(g.headR)}"/>`);
+    return out.join('');
+  }
 
   // where each dot sits, and the guide drawn when it's selected
   function anchors(g) {
     const U = g.U, ell = (y, w) => ({ type: 'ring', y, w: w + 3 * U });
-    const legR = g.legC, foot = g.feet - 4 * U;
+    const hx = g.armL.tip[0] - 12 * U;
     return {
-      height: { at: [0, g.top + 3 * U], guide: { type: 'line', pts: [[g.armL.at(1.2)[0] - 14 * U, g.top], [g.armL.at(1.2)[0] - 14 * U, g.feet]] } },
-      weight: { at: [-g.ww * .5, (g.chestY + g.waistY) / 2 + 6 * U], guide: { type: 'glow' } },
+      height: { at: [0, g.top + 4 * U], guide: { type: 'line', pts: [[hx, g.top], [hx, g.feet]] } },
+      weight: { at: [0, g.feet + 10], guide: { type: 'line', pts: [[-g.legX - 14 * U, g.feet + 4], [g.legX + 14 * U, g.feet + 4]] } },
       neck: { at: [0, (g.neckTop + g.shoulderY) / 2 - 2 * U], guide: ell((g.neckTop + g.shoulderY) / 2 - 2 * U, g.nw) },
-      shoulders: { at: [g.sw * .62, g.shoulderY + 1 * U], guide: { type: 'line', pts: [[-g.sw, g.shoulderY + 2 * U], [g.sw, g.shoulderY + 2 * U]] } },
-      chest: { at: [0, g.chestY], guide: ell(g.chestY, Math.max(g.cw, g.sw * .92)) },
+      shoulders: { at: [g.sw - 9 * U, g.shoulderY - 2 * U], guide: { type: 'line', pts: [[-g.sw + 1 * U, g.shoulderY - 1 * U], [g.sw - 1 * U, g.shoulderY - 1 * U]] } },
+      chest: { at: [0, g.chestY + 2 * U], guide: ell(g.chestY + 2 * U, Math.max(g.cw, g.sw * .84)) },
+      torso: { at: [-Math.max(g.cw, g.sw * .84) * .58, (g.chestY + g.waistY) / 2], guide: { type: 'line', pts: [[-g.nw * 1.6, g.shoulderY - 6 * U], [-g.ww * .6, g.waistY]] } },
       waist: { at: [0, g.waistY], guide: ell(g.waistY, g.ww) },
-      pantWaist: { at: [0, g.pantY + 2 * U], guide: ell(g.pantY + 2 * U, g.pw) },
-      hips: { at: [g.hw * .5, g.hipY + 4 * U], guide: ell(g.hipY + 4 * U, g.hw) },
-      torso: { at: [-g.cw * .5, (g.shoulderY + g.waistY) / 2 - 8 * U], guide: { type: 'line', pts: [[-g.nw * 1.6, g.shoulderY - 4 * U], [-g.cw * .5, g.waistY]], ticks: true } },
-      sleeve: { at: g.armL.at(.5), guide: { type: 'line', pts: [g.armL.at(0), g.armL.at(1)], ticks: true } },
-      bicep: { at: g.armR.at(.24), guide: { type: 'ringAt', c: g.armR.at(.24), w: 11 * U } },
-      wrist: { at: g.armR.at(.9), guide: { type: 'ringAt', c: g.armR.at(.9), w: 7 * U } },
-      armSpan: { at: g.armL.at(1.2), guide: { type: 'line', pts: [g.armL.at(1.2), g.armL.at(0), g.armR.at(0), g.armR.at(1.2)], ticks: true } },
-      inseam: { at: [-(g.legC - g.tw / 2) - 4 * U, (g.crotchY + g.kneeY) / 2 + 14 * U], guide: { type: 'line', pts: [[-2 * U, g.crotchY + 6 * U], [-(g.ac - 4 * U), g.ankY]], ticks: true } },
-      thigh: { at: [legR, g.crotchY + 18 * U], guide: { type: 'ringAt', c: [legR, g.crotchY + 18 * U], w: g.tw / 2 + 3 * U } },
-      calf: { at: [g.cc, g.calfY], guide: { type: 'ringAt', c: [g.cc, g.calfY], w: g.cfw / 2 + 3 * U } },
-      footLength: { at: [-g.ac - 3 * U, foot], guide: { type: 'line', pts: [[-g.ac - 12 * U, g.feet + 4 * U], [-g.ac + 8 * U, g.feet + 4 * U]] } },
-      shoe: { at: [g.ac + 3 * U, foot], guide: { type: 'glow' } },
+      pantWaist: { at: [0, g.pantY + 1 * U], guide: ell(g.pantY + 1 * U, g.pw) },
+      hips: { at: [g.hw * .52, g.hipY + 3 * U], guide: ell(g.hipY + 3 * U, g.hw) },
+      sleeve: { at: g.armL.at(.45), guide: { type: 'line', pts: [g.armL.J, g.armL.W] } },
+      bicep: { at: g.armR.at(.2), guide: { type: 'ringAt', c: g.armR.at(.2), w: g.bR + 3 * U } },
+      wrist: { at: g.armR.W, guide: { type: 'ringAt', c: g.armR.W, w: g.wR + 3 * U } },
+      armSpan: { at: g.armL.tip, guide: { type: 'line', pts: [g.armL.tip, g.armL.J, g.armR.J, g.armR.tip] } },
+      inseam: { at: [-g.legX * .5, (g.crotchY + g.kneeY) / 2 + 6 * U], guide: { type: 'line', pts: [[-1.5 * U, g.crotchY + 4 * U], [g.legL.ank[0] + g.ankR, g.ankY]] } },
+      thigh: { at: [g.legX, g.hipY + 22 * U], guide: { type: 'ringAt', c: [g.legX, g.hipY + 22 * U], w: g.thR + 3 * U } },
+      calf: { at: g.legR.calf, guide: { type: 'ringAt', c: g.legR.calf, w: g.calfR + 3 * U } },
+      footLength: { at: [g.legL.ank[0] - 2 * U, g.feet - 3 * U], guide: { type: 'line', pts: [[g.legL.ank[0] - 2 * U - g.footR, g.feet + 3 * U], [g.legL.ank[0] - 2 * U + g.footR, g.feet + 3 * U]] } },
+      shoe: { at: [g.legR.ank[0] + 2 * U, g.feet - 3 * U], guide: { type: 'glow' } },
     };
   }
 
   // ---------- render ----------
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
   svg.innerHTML = '';
+  svg.setAttribute('viewBox', '-6 0 252 448');
   const root = el('g', { transform: 'translate(120 0)' }, svg);
   const shape = el('g', {}, root);
-  const head = el('circle', { class: 'fig' }, shape), neckEl = el('path', { class: 'fig' }, shape);
-  const torso = el('path', { class: 'fig' }, shape), armL = el('path', { class: 'fig arm' }, shape), armR = el('path', { class: 'fig arm' }, shape);
   const guides = el('g', { class: 'fig-guide' }, root), dots = el('g', {}, root);
 
   let cur = null, target = shapeParams(), raf = 0;
   function draw(p) {
     const g = geom(p);
-    head.setAttribute('cx', 0); head.setAttribute('cy', g.headCy); head.setAttribute('r', g.headR);
-    neckEl.setAttribute('d', `M${-g.nw} ${g.headCy}L${g.nw} ${g.headCy}L${g.nw * 1.15} ${g.shoulderY}L${-g.nw * 1.15} ${g.shoulderY}Z`);
-    torso.setAttribute('d', smooth(g.loop, .55));
-    armL.setAttribute('d', smooth(g.armL.path, .6)); armR.setAttribute('d', smooth(g.armR.path, .6));
+    shape.innerHTML = figureMarkup(g);
     const A = anchors(g);
     // guide for the selected measurement
     guides.innerHTML = '';
@@ -147,16 +166,16 @@
     if (gd.type === 'ring') el('ellipse', { cx: 0, cy: gd.y, rx: gd.w, ry: 4 * g.U }, guides);
     if (gd.type === 'ringAt') el('ellipse', { cx: gd.c[0], cy: gd.c[1], rx: gd.w, ry: 3.2 * g.U }, guides);
     if (gd.type === 'line') el('polyline', { points: gd.pts.map(q => q.join(',')).join(' ') }, guides);
-    if (gd.type === 'glow') el('circle', { cx: A[sel].at[0], cy: A[sel].at[1], r: 14, class: 'glow' }, guides);
+    if (gd.type === 'glow') el('circle', { cx: A[sel].at[0], cy: A[sel].at[1], r: 13, class: 'glow' }, guides);
     // dots
     dots.innerHTML = '';
     for (const k of ORDER) {
       const [x, y] = A[k].at, done = has(k), on = k === sel;
       const d = el('g', { class: `dot${done ? ' done' : ''}${on ? ' on' : ''}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, 'data-k': k, tabindex: 0, role: 'button', 'aria-label': `${META[k].label}${done ? ', filled in' : ''}` }, dots);
-      el('circle', { r: 11, class: 'hit' }, d);
-      if (on) el('circle', { r: 9, class: 'halo' }, d);
-      el('circle', { r: done ? 6.2 : 4.6, class: 'pt' }, d);
-      if (done) el('path', { d: 'M-2.8 0.2 L-0.8 2.2 L3 -2', class: 'tick' }, d);
+      el('circle', { r: 10, class: 'hit' }, d);
+      if (on) el('circle', { r: 8.5, class: 'halo' }, d);
+      el('circle', { r: done ? 5.8 : 4.2, class: 'pt' }, d);
+      if (done) el('path', { d: 'M-2.6 0.2 L-0.8 2 L2.8 -1.9', class: 'tick' }, d);
     }
   }
   function animate() {

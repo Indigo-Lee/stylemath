@@ -2,7 +2,7 @@
   --bg: #140e09; --card: rgba(34, 24, 16, .62); --card-solid: #22180f; --ink: #fff0cf; --muted: #c9b694; --line: rgba(255, 240, 207, .14);
   --field: rgba(10, 6, 3, .45); --accent: #fff0cf; --accent-ink: #2a1b10; --caramel: #e2b17a;
   --good: #9fc27a; --mid: #e2b17a; --bad: #e07a5f; --radius: 6px;
-  --display: 'Gloock', 'Times New Roman', serif; --sans: 'Inter', -apple-system, Arial, sans-serif;
+  --display: 'Instrument Sans', 'Inter', -apple-system, Arial, sans-serif; --sans: 'Inter', -apple-system, Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -349,3 +349,31 @@ h3.first { margin-top: 4px; }
 .bmap-fig .fig.arm { stroke: #22180f; stroke-width: 2.2; paint-order: stroke; }
 .cp-side .cp-sw { flex-direction: row; justify-content: flex-start; width: auto; }
 .cp-side .cp-sw span { color: var(--ink); font-size: 14px; }
+
+/* ---------- calmer type: Instrument Sans, mixed case, smaller ---------- */
+h1, h2, .brand, .hero .w, .hero-row .hero .sub p, .bmap-detail h3, .cp-side h3, .stat .v, .steps .step > b, .score, .polo-call strong, .inspo-add span { text-transform: none; font-weight: 600; letter-spacing: -.02em; }
+h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1; }
+h2 { font-size: 22px; letter-spacing: -.01em; }
+.brand { font-size: 20px; letter-spacing: -.02em; }
+.hero-row .hero .w { font-size: 11cqw; line-height: .9; letter-spacing: -.045em; }
+.hero-row .hero .sub p { font-size: clamp(18px, 2.4cqw, 24px); line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+.bmap-detail h3 { font-size: 28px; }
+.cp-side h3 { font-size: 22px; }
+.polo-call strong { letter-spacing: -.03em; }
+
+/* ---------- what is StyleMath ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px 40px; padding: 6px 4px 34px; border-bottom: 1px solid var(--line); margin-bottom: 28px; align-items: start; }
+.about h2 { margin: 0; }
+.about-lead { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.55; max-width: 60ch; }
+.about-pts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+.about-pts div { border-top: 1px solid var(--line); padding-top: 12px; }
+.about-pts b { display: block; font: 600 15px var(--display); color: var(--caramel); margin-bottom: 4px; }
+.about-pts span { color: var(--muted); font-size: 13.5px; }
+@media (max-width: 720px) { .about, .about-pts { grid-template-columns: 1fr; } }
+
+/* units + shop-for inside the body card */
+.bmap-opts { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 12px; }
+.bmap-opts label { flex: 0 1 220px; }
+.bmap { grid-template-columns: minmax(260px, 380px) 1fr; }
+.bmap-fig .fig { fill: #4d3826; stroke: none; }
+.bmap-detail h3 { color: var(--ink); }

@@ -19,11 +19,12 @@
   // ---------- rings ----------
   // each ring: a band of tape (radius r, height w) tilted in 3D, spinning about its own axis
   // one palette, sampled from the StyleMath fabric backdrop (bg.js): highlight, mid, shadow
-  const TAPE = '#eecda0', TAPE_MID = '140,92,56', TAPE_INK = '#22140c';
+  // three shades of the StyleMath fabric brown, light to deep
+  const TAPE_MID = '140,92,56', TAPE_INK = '#22140c';
   const RINGS = [
-    { y: .13, r: .42, w: .038, tiltX: .26, tiltZ: .14, speed: .35 },
-    { y: -.02, r: .45, w: .038, tiltX: .32, tiltZ: -.22, speed: -.26 },
-    { y: -.19, r: .43, w: .038, tiltX: .22, tiltZ: .3, speed: .2 },
+    { c: '#eccb9c', y: .13, r: .42, w: .038, tiltX: .26, tiltZ: .14, speed: .35 },
+    { c: '#d6a872', y: -.02, r: .45, w: .038, tiltX: .32, tiltZ: -.22, speed: -.26 },
+    { c: '#bf8d5b', y: -.19, r: .43, w: .038, tiltX: .22, tiltZ: .3, speed: .2 },
   ];
   // anything nearer than this sits in front of the shirt; the rest is hidden wherever the shirt is
   const DEPTH = .12;
@@ -62,7 +63,7 @@
       // shade by how much the band faces the viewer
       const shade = .72 + .28 * Math.max(0, Math.cos(p.a + .6));
       g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.lineTo(q.bot.x, q.bot.y); g.lineTo(p.bot.x, p.bot.y); g.closePath();
-      g.fillStyle = TAPE; g.fill(); g.strokeStyle = TAPE; g.lineWidth = .6; g.stroke(); // stroke hides seams between segments
+      g.fillStyle = ring.c; g.fill(); g.strokeStyle = ring.c; g.lineWidth = .6; g.stroke(); // stroke hides seams between segments
       if (shade < 1) { g.fillStyle = `rgba(${TAPE_MID},${(1 - shade) * .75})`; g.fill(); }
     }
     // edges, ticks and numbers ride along the tape as it spins

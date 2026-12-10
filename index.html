@@ -7,13 +7,13 @@
 <meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796873651">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1796874335">
 <script src="bg.js?v=1796857650"></script>
 </head>
 <body>
 <header class="top">
-  <button class="brand" id="home" type="button">STYLEMATH</button>
+  <button class="brand" id="home" type="button">StyleMath</button>
 </header>
 
 <main>
@@ -23,7 +23,6 @@
     <div class="hero">
       <h1 class="w w1">Style</h1>
       <div class="sub"><p>The math behind<br>looking good</p>
-        <p class="blurb">Take the guesswork out of online shopping. All your details used to find the clothes that complement you best.</p>
         <a class="cta" href="#bodyCard">Start searching ↗</a></div>
       <h1 class="w w2">Math</h1>
     </div>
@@ -34,18 +33,21 @@
     </aside>
     </div>
 
-    <div class="card">
-      <h2>Basics</h2>
-      <div class="row">
-        <label>Units
-          <select id="units"><option value="imperial">Inches / pounds</option><option value="metric">Centimeters / kilograms</option></select></label>
-        <label>Shop for
-          <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label>
+    <div class="about">
+      <h2>What is StyleMath?</h2>
+      <p class="about-lead">Take the guesswork out of online shopping. StyleMath uses your measurements, your coloring and your taste to rank secondhand listings by how well they'll actually fit and suit you.</p>
+      <div class="about-pts">
+        <div><b>Fit</b><span>Your measurements against each listing's sizes, garment by garment.</span></div>
+        <div><b>Color</b><span>Your skin, hair and eyes, matched to the shades that flatter them.</span></div>
+        <div><b>Taste</b><span>The brands, vibes and photos you already love.</span></div>
       </div>
     </div>
 
     <div class="card" id="bodyCard">
       <div class="bmap-head"><h2>Body measurements</h2><span id="bmapCount"></span></div>
+      <div class="bmap-opts"><label>Units
+          <select id="units"><option value="imperial">Inches / pounds</option><option value="metric">Centimeters / kilograms</option></select></label><label>Shop for
+          <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label></div>
       <p class="hint">Tap a dot to see where the tape goes. Dots get a check once they're filled in, and the figure reshapes to your numbers.</p>
       <div class="bmap">
         <div class="bmap-fig"><svg id="figure" viewBox="0 0 240 440" role="img" aria-label="Body figure with measurement points"></svg></div>
@@ -191,8 +193,8 @@
 </div>
 
 <script src="engine.js?v=1796857650"></script>
-<script src="app.js?v=1796873582"></script>
-<script src="bodymap.js?v=1796873651"></script>
-<script src="tee.js?v=1796870593"></script>
+<script src="app.js?v=1796874301"></script>
+<script src="bodymap.js?v=1796874335"></script>
+<script src="tee.js?v=1796874301"></script>
 </body>
 </html>
