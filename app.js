@@ -6,24 +6,24 @@ const store = {
 };
 
 const BODY_FIELDS = [
-  ['height', 'Height', 'len', 'Barefoot, standing straight'],
-  ['weight', 'Weight', 'wt', ''],
-  ['chest', 'Chest / bust', 'len', 'Fullest part, tape under the armpits'],
-  ['waist', 'Natural waist', 'len', 'Narrowest part, above the belly button'],
-  ['pantWaist', 'Pant waist', 'len', 'Where your jeans actually sit'],
-  ['hips', 'Hips / seat', 'len', 'Fullest part of your butt'],
-  ['shoulders', 'Shoulder width', 'len', 'Bone to bone across your back'],
-  ['neck', 'Neck', 'len', 'Around the base, where a collar sits'],
-  ['sleeve', 'Sleeve length', 'len', 'Shoulder seam to wrist bone'],
-  ['bicep', 'Bicep', 'len', 'Relaxed, fullest part'],
-  ['wrist', 'Wrist', 'len', 'Just above the wrist bone'],
-  ['armSpan', 'Arm span', 'len', 'Fingertip to fingertip, arms out'],
-  ['torso', 'Torso length', 'len', 'Base of neck to natural waist'],
-  ['inseam', 'Inseam', 'len', 'Crotch to ankle bone'],
-  ['thigh', 'Thigh', 'len', 'Fullest part, near the crotch'],
-  ['calf', 'Calf', 'len', 'Fullest part'],
-  ['footLength', 'Foot length', 'len', 'Heel to longest toe, standing'],
-  ['shoe', 'Shoe size (US)', 'none', 'Your usual sneaker size'],
+  ['height', 'Height', 'len', 'Barefoot, standing straight against a wall'],
+  ['weight', 'Weight', 'wt', 'Morning weight is most consistent'],
+  ['chest', 'Chest / bust', 'len', 'Around the fullest part of your chest, tape under your armpits'],
+  ['waist', 'Natural waist', 'len', 'Around your narrowest point, just above the belly button'],
+  ['pantWaist', 'Pant waist', 'len', 'Around where your jeans actually sit'],
+  ['hips', 'Hips / seat', 'len', 'Around the fullest part of your butt, feet together'],
+  ['shoulders', 'Shoulder width', 'len', 'Straight across your back, from the bony tip of one shoulder to the other'],
+  ['neck', 'Neck', 'len', 'Around the base of your neck, where a shirt collar sits'],
+  ['sleeve', 'Sleeve length', 'len', 'From the shoulder tip, down your arm to the wrist bone'],
+  ['bicep', 'Bicep', 'len', 'Around your upper arm at its fullest, arm relaxed'],
+  ['wrist', 'Wrist', 'len', 'Around your wrist, just above the bone'],
+  ['armSpan', 'Arm span', 'len', 'Arms straight out, fingertip to fingertip'],
+  ['torso', 'Torso length', 'len', 'From the bump at the base of your neck down to your natural waist'],
+  ['inseam', 'Inside leg (inseam)', 'len', 'Along the inside of your leg, crotch down to the ankle bone'],
+  ['thigh', 'Top of leg (thigh)', 'len', 'Around the top of one leg, right below the crotch, where jeans feel tightest'],
+  ['calf', 'Calf', 'len', 'Around the fullest part of your lower leg'],
+  ['footLength', 'Foot length', 'len', 'Standing, heel to the tip of your longest toe'],
+  ['shoe', 'Shoe size (US)', 'none', 'The size you usually buy in sneakers'],
 ];
 const CAT_LABELS = { top: 'Tops', outer: 'Outerwear', bottom: 'Bottoms', shoes: 'Shoes', dress: 'Dresses', accessory: 'Accessories' };
 
@@ -56,8 +56,6 @@ function toDisplay(v, kind) { if (v == null || v === '') return ''; if (profile.
 function fromDisplay(v, kind) { if (v === '' || v == null) return ''; v = +v; if (profile.units !== 'metric') return v; return kind === 'len' ? v / 2.54 : kind === 'wt' ? v * 2.20462 : v; }
 
 function buildForm() {
-  $('#bodyFields').innerHTML = BODY_FIELDS.map(([k, label, kind, hint]) =>
-    `<label>${label}<div class="field-unit"><input type="text" inputmode="decimal" autocomplete="off" data-body="${k}" data-kind="${kind}"><span>${unitOf(kind)}</span></div>${hint ? `<small>${hint}</small>` : ''}</label>`).join('');
   $('#archetypes').innerHTML = Object.entries(FM.ARCHETYPES).map(([a, words]) =>
     `<div class="a">${a} <small>${words.slice(0, 4).join(', ')}…</small><div class="seg" data-arch="${a}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('');
   $('#patterns').innerHTML = Object.keys(FM.PATTERNS).map(p =>
@@ -68,7 +66,6 @@ function buildForm() {
 
 function fillForm() {
   $('#units').value = profile.units; $('#masc').value = profile.body.masc || 'men';
-  $$('[data-body]').forEach(i => i.value = toDisplay(profile.body[i.dataset.body], i.dataset.kind));
   ['skin', 'hair', 'eye', 'veins', 'jewelry', 'sun', 'fitz', 'seasonOverride'].forEach(k => { if (profile.coloring[k] != null) $('#' + k).value = profile.coloring[k]; });
   const q = profile.quiz;
   $$('[data-arch]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === +(q.archetypes[s.dataset.arch] ?? 3))));
@@ -80,7 +77,6 @@ function fillForm() {
 
 function readForm() {
   profile.body.masc = $('#masc').value;
-  $$('[data-body]').forEach(i => profile.body[i.dataset.body] = fromDisplay(i.value, i.dataset.kind));
   ['skin', 'hair', 'eye', 'veins', 'jewelry', 'sun', 'fitz', 'seasonOverride'].forEach(k => profile.coloring[k] = $('#' + k).value);
   const q = profile.quiz;
   ['fitTop', 'fitBottom', 'colorTaste', 'brandsLove', 'brandsAvoid'].forEach(k => q[k] = $('#' + k).value);
@@ -99,32 +95,8 @@ document.addEventListener('click', e => {
   store.set('profile', profile);
 });
 $('#profile').addEventListener('input', e => { if (e.target.id !== 'units') readForm(); });
-$('#profile').addEventListener('change', e => { if (e.target.id !== 'units') readForm(); });
-$('#units').onchange = () => { readForm(); profile.units = $('#units').value; store.set('profile', profile); buildForm(); fillForm(); };
-
-// selfie color picker
-let pickTarget = 'skin';
-$$('#pickWhat button').forEach(b => b.onclick = () => { pickTarget = b.dataset.pick; $$('#pickWhat button').forEach(x => x.classList.toggle('on', x === b)); });
-$('#selfie').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  const img = new Image();
-  img.onload = () => {
-    const cv = $('#selfieCanvas'), s = Math.min(1, 900 / Math.max(img.width, img.height));
-    cv.width = img.width * s; cv.height = img.height * s; cv.hidden = false;
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    URL.revokeObjectURL(img.src);
-  };
-  img.src = URL.createObjectURL(f);
-};
-$('#selfieCanvas').onclick = e => {
-  const cv = e.currentTarget, r = cv.getBoundingClientRect();
-  const x = Math.round((e.clientX - r.left) * cv.width / r.width), y = Math.round((e.clientY - r.top) * cv.height / r.height);
-  const d = cv.getContext('2d').getImageData(Math.max(0, x - 4), Math.max(0, y - 4), 9, 9).data;
-  const avg = [0, 1, 2].map(c => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); });
-  $('#' + pickTarget).value = FM.rgbToHex(avg); readForm();
-  const order = ['skin', 'hair', 'eye'], next = order[(order.indexOf(pickTarget) + 1) % 3];
-  $(`#pickWhat [data-pick="${next}"]`).click();
-};
+$('#profile').addEventListener('change', e => { if (e.target.id !== 'units') readForm(); if (e.target.id === 'masc') window.bodyMapRefresh?.(); });
+$('#units').onchange = () => { readForm(); profile.units = $('#units').value; store.set('profile', profile); buildForm(); fillForm(); window.bodyMapRefresh?.(); };
 
 // ------------------------------------------------------------------ inspiration: photos + brands you already like
 const POPULAR_BRANDS = ['Ralph Lauren', 'Carhartt', "Levi's", 'Stüssy', 'Patagonia', 'Nike', 'Arc\'teryx', 'The North Face', 'Dickies', 'Supreme', 'Polo Sport', 'Tommy Hilfiger', 'Champion', 'Adidas', 'Brandy Melville', 'Urban Outfitters', 'Reformation', 'Zara', 'Diesel', 'Ed Hardy', 'True Religion', 'Vivienne Westwood', 'Miu Miu', 'Free People'];

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796871159">
+<link rel="stylesheet" href="styles.css?v=1796873651">
 <script src="bg.js?v=1796857650"></script>
 </head>
 <body>
@@ -45,26 +45,42 @@
     </div>
 
     <div class="card" id="bodyCard">
-      <h2>Body measurements</h2>
-      <div class="grid" id="bodyFields"></div>
+      <div class="bmap-head"><h2>Body measurements</h2><span id="bmapCount"></span></div>
+      <p class="hint">Tap a dot to see where the tape goes. Dots get a check once they're filled in, and the figure reshapes to your numbers.</p>
+      <div class="bmap">
+        <div class="bmap-fig"><svg id="figure" viewBox="0 0 240 440" role="img" aria-label="Body figure with measurement points"></svg></div>
+        <div class="bmap-detail">
+          <small class="eyebrow">Selected · <span id="bmapPos"></span></small>
+          <h3 id="bmapLabel"></h3>
+          <p class="hint" id="bmapHint"></p>
+          <div class="field-unit"><input id="bmapInput" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="bmapLabel"><span id="bmapUnit"></span></div>
+          <div class="bmap-nav"><button type="button" class="ghost" id="bmapPrev">← Back</button><button type="button" class="primary" id="bmapNext">Next →</button></div>
+          <div class="bmap-chips" id="bmapChips"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
       <h2>Coloring</h2>
-      <p class="hint">Pick colors with the swatches, or upload a selfie taken in daylight with no filter, then click your skin, hair and eyes.</p>
-      <div class="coloring">
-        <div class="swatches">
-          <label class="sw">Skin <input type="color" id="skin" value="#c69c7e"></label>
-          <label class="sw">Hair <input type="color" id="hair" value="#3b2a20"></label>
-          <label class="sw">Eyes <input type="color" id="eye" value="#5a4030"></label>
-        </div>
-        <div class="selfie">
-          <input type="file" id="selfie" accept="image/*">
-          <div class="pickwhat" id="pickWhat">
-            <span>Clicking sets:</span>
-            <button data-pick="skin" class="on">Skin</button><button data-pick="hair">Hair</button><button data-pick="eye">Eyes</button>
+      <div class="cpick">
+        <div class="cp-photo" id="cpPhoto">
+          <div class="cp-empty" id="cpEmpty">
+            <svg viewBox="0 0 200 200" width="120" aria-hidden="true"><path d="M46 104 Q38 30 100 26 Q162 30 154 104 Q150 62 100 58 Q50 62 46 104Z" fill="#3b2a20"/><ellipse cx="100" cy="110" rx="48" ry="60" fill="#c69c7e"/><path d="M52 98 Q58 52 100 50 Q142 52 148 98 Q134 72 100 70 Q66 72 52 98Z" fill="#3b2a20"/><circle cx="82" cy="108" r="4" fill="#5a4030"/><circle cx="118" cy="108" r="4" fill="#5a4030"/></svg>
+            <label class="primary cp-btn">Detect your colors<input type="file" id="selfie" accept="image/*" hidden></label>
+            <small>A selfie in daylight, no filter. It never leaves your device.</small>
           </div>
-          <canvas id="selfieCanvas" hidden></canvas>
+          <div class="cp-stage" id="cpStage" hidden>
+            <canvas id="selfieCanvas"></canvas>
+            <span class="cp-pin" data-k="skin" data-l="Skin"></span><span class="cp-pin" data-k="hair" data-l="Hair"></span><span class="cp-pin" data-k="eye" data-l="Eye"></span>
+          </div>
+        </div>
+        <div class="cp-side">
+          <h3>Your colors</h3>
+          <p class="hint" id="cpHint">Upload a photo and we'll pick them for you, or tap a swatch to set it by hand.</p>
+          <label class="cp-sw"><input type="color" id="skin" value="#c69c7e"><span>Skin</span></label>
+          <label class="cp-sw"><input type="color" id="hair" value="#3b2a20"><span>Hair</span></label>
+          <label class="cp-sw"><input type="color" id="eye" value="#5a4030"><span>Eyes</span></label>
+          <label class="cp-again" id="cpAgain" hidden>Use a different photo<input type="file" id="selfie2" accept="image/*" hidden></label>
         </div>
       </div>
       <div class="grid">
@@ -175,7 +191,8 @@
 </div>
 
 <script src="engine.js?v=1796857650"></script>
-<script src="app.js?v=1796857650"></script>
+<script src="app.js?v=1796873582"></script>
+<script src="bodymap.js?v=1796873651"></script>
 <script src="tee.js?v=1796870593"></script>
 </body>
 </html>
