@@ -18,11 +18,15 @@
 
   // ---------- rings ----------
   // each ring: a band of tape (radius r, height w) tilted in 3D, spinning about its own axis
+  // one palette, sampled from the StyleMath fabric backdrop (bg.js): highlight, mid, shadow
+  const TAPE = '#eecda0', TAPE_MID = '140,92,56', TAPE_INK = '#22140c';
   const RINGS = [
-    { y: .13, r: .40, w: .05, tiltX: .26, tiltZ: .14, speed: .35, prec: 0, color: '#e9cf8f', edge: '#b88a3e' },
-    { y: -.02, r: .43, w: .045, tiltX: .32, tiltZ: -.22, speed: -.26, prec: 0, color: '#f3e3b8', edge: '#c79b52' },
-    { y: -.19, r: .41, w: .04, tiltX: .22, tiltZ: .3, speed: .2, prec: 0, color: '#d9b26a', edge: '#9a6a2c' },
+    { y: .13, r: .42, w: .038, tiltX: .26, tiltZ: .14, speed: .35 },
+    { y: -.02, r: .45, w: .038, tiltX: .32, tiltZ: -.22, speed: -.26 },
+    { y: -.19, r: .43, w: .038, tiltX: .22, tiltZ: .3, speed: .2 },
   ];
+  // anything nearer than this sits in front of the shirt; the rest is hidden wherever the shirt is
+  const DEPTH = .12;
   const INCH = .028; // world units per inch along the tape (ring circumference ≈ 90–105")
 
   let W = 0, H = 0, dpr = 1;
@@ -53,38 +57,37 @@
       pts.push({ a, top: project([cx, ring.w / 2, cz], ring, rotX, rotZ), bot: project([cx, -ring.w / 2, cz], ring, rotX, rotZ), mid: project([cx, 0, cz], ring, rotX, rotZ) });
     }
     for (let i = 0; i < N; i++) {
-      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > 0;
+      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > DEPTH;
       if (front !== (pass === 'front')) continue;
       // shade by how much the band faces the viewer
       const shade = .72 + .28 * Math.max(0, Math.cos(p.a + .6));
-      g.globalAlpha = front ? 1 : .92;
       g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.lineTo(q.bot.x, q.bot.y); g.lineTo(p.bot.x, p.bot.y); g.closePath();
-      g.fillStyle = ring.color; g.fill();
-      if (shade < 1) { g.fillStyle = `rgba(80,50,20,${(1 - shade) * .6})`; g.fill(); }
+      g.fillStyle = TAPE; g.fill(); g.strokeStyle = TAPE; g.lineWidth = .6; g.stroke(); // stroke hides seams between segments
+      if (shade < 1) { g.fillStyle = `rgba(${TAPE_MID},${(1 - shade) * .75})`; g.fill(); }
     }
     // edges, ticks and numbers ride along the tape as it spins
-    g.lineWidth = 1;
+    g.lineWidth = .8;
     for (let i = 0; i < N; i++) {
-      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > 0;
+      const p = pts[i], q = pts[i + 1], front = (p.mid.z + q.mid.z) / 2 > DEPTH;
       if (front !== (pass === 'front')) continue;
-      g.globalAlpha = front ? 1 : .92; g.strokeStyle = ring.edge;
+      g.strokeStyle = `rgba(${TAPE_MID},.9)`;
       g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.moveTo(p.bot.x, p.bot.y); g.lineTo(q.bot.x, q.bot.y); g.stroke();
     }
     if (pass !== 'front') return;
-    g.fillStyle = '#3a2614'; g.strokeStyle = '#3a2614';
+    g.fillStyle = TAPE_INK; g.strokeStyle = TAPE_INK;
     const offset = (spin / (Math.PI * 2)) * inches;
     for (let n = Math.ceil(offset * 2) / 2; n < offset + inches; n += .5) {
       const a = ((n - offset) / inches) * Math.PI * 2, cx = ring.r * Math.cos(a), cz = ring.r * Math.sin(a);
-      const m = project([cx, 0, cz], ring, rotX, rotZ); if (m.z <= .02) continue;
+      const m = project([cx, 0, cz], ring, rotX, rotZ); if (m.z <= DEPTH) continue;
       const whole = Math.abs(n - Math.round(n)) < .01, inch = ((Math.round(n) % 60) + 60) % 60 || 60;
       const len = whole ? (inch % 4 === 0 ? .55 : .38) : .22;
       const a1 = project([cx, ring.w / 2, cz], ring, rotX, rotZ), a2 = project([cx, ring.w / 2 - ring.w * len, cz], ring, rotX, rotZ);
-      g.globalAlpha = Math.min(1, m.z * 6);
-      g.lineWidth = whole ? 1.1 : .7; g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke();
+      g.globalAlpha = Math.min(.85, (m.z - DEPTH) * 8);
+      g.lineWidth = whole ? .9 : .6; g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke();
       if (whole && inch % 4 === 0) {
         const b = project([cx, -ring.w * .28, cz], ring, rotX, rotZ), nb = project([ring.r * Math.cos(a + .02), -ring.w * .28, ring.r * Math.sin(a + .02)], ring, rotX, rotZ);
         g.save(); g.translate(b.x, b.y); let ang = Math.atan2(nb.y - b.y, nb.x - b.x); if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang);
-        g.font = `600 ${Math.max(6, 7.5 * b.k)}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
+        g.font = `500 ${Math.max(6, 7 * b.k)}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
       }
     }
     g.globalAlpha = 1;
@@ -105,7 +108,7 @@
     mx.clearRect(0, 0, mw, mh); mx.drawImage(video, x0 * m, y0 * m, dw * m, dh * m);
     const img = mx.getImageData(0, 0, mw, mh), d = img.data;
     const dark = new Uint8Array(mw * mh);
-    for (let i = 0; i < mw * mh; i++) dark[i] = (.3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]) < 120 ? 1 : 0;
+    for (let i = 0; i < mw * mh; i++) dark[i] = (.3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]) < 150 ? 1 : 0;
     // fill between the outermost dark pixels on each row (covers the light print inside the shirt), then grow by 1px
     const out = new Uint8Array(mw * mh);
     for (let y = 0; y < mh; y++) {
@@ -113,7 +116,13 @@
       for (let x = 0; x < mw; x++) if (dark[y * mw + x]) { if (a < 0) a = x; b = x; n++; }
       if (n >= 2) for (let x = Math.max(0, a - 1); x <= Math.min(mw - 1, b + 1); x++) out[y * mw + x] = 1;
     }
-    for (let i = 0; i < mw * mh; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; d[i * 4 + 3] = out[i] ? 255 : 0; }
+    // grow 2px at mask scale (~7px on screen) so the soft edge of the shirt fully covers the tape
+    const R = 2, grown = new Uint8Array(mw * mh);
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      if (!out[y * mw + x]) continue;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < mh && xx >= 0 && xx < mw) grown[yy * mw + xx] = 1; }
+    }
+    for (let i = 0; i < mw * mh; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0; d[i * 4 + 3] = grown[i] ? 255 : 0; }
     mx.putImageData(img, 0, 0);
     return true;
   }
