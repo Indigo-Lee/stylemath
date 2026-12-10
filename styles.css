@@ -377,3 +377,8 @@ h2 { font-size: 22px; letter-spacing: -.01em; }
 .bmap { grid-template-columns: minmax(260px, 380px) 1fr; }
 .bmap-fig .fig { fill: #4d3826; stroke: none; }
 .bmap-detail h3 { color: var(--ink); }
+/* classic outline silhouette (like the mockup) */
+.bmap-fig .fig { fill: rgba(201,182,148,.10); stroke: #c9b694; stroke-width: 1.8; stroke-linejoin: round; }
+.bmap-fig .dot .pt { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
+.bmap-fig .dot.done .pt { fill: var(--caramel); stroke: var(--ink); stroke-width: 1.5; }
+.bmap { grid-template-columns: minmax(240px, 340px) 1fr; }
