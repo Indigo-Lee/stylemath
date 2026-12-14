@@ -192,14 +192,31 @@
   function leaders() {
     if (!leads || getComputedStyle(leads).display === 'none') return;
     const W = wrap.getBoundingClientRect();
+    const dotY = k => { const d = dots.querySelector(`[data-k="${k}"] .pt`); if (!d) return 0; const b = d.getBoundingClientRect(); return b.top + b.height / 2; };
+    // line each row up with its dot, then nudge apart only as much as needed so nothing overlaps
+    for (const [id, keys] of [['bmapLeft', LEFT], ['bmapRight', RIGHT]]) {
+      const col = $id(id), cb = col.getBoundingClientRect(), H = cb.height, gap = 6;
+      const rows = keys.map(k => ({ k, el: col.querySelector(`.bm-row[data-k="${k}"]`), y: dotY(k) - cb.top })).filter(r => r.el).sort((a, b) => a.y - b.y);
+      const h = rows[0] ? rows[0].el.offsetHeight : 36;
+      let prev = -Infinity;
+      rows.forEach(r => { r.top = Math.max(r.y - h / 2, prev + gap, 0); prev = r.top + h; });
+      let next = H + gap;
+      for (let i = rows.length - 1; i >= 0; i--) { rows[i].top = Math.min(rows[i].top, next - gap - h); next = rows[i].top; }
+      rows.forEach(r => { r.el.style.top = Math.max(0, r.top).toFixed(1) + 'px'; });
+    }
     leads.setAttribute('viewBox', `0 0 ${W.width} ${W.height}`);
     let out = '';
     document.querySelectorAll('.bm-row').forEach(r => {
       const k = r.dataset.k, d = dots.querySelector(`[data-k="${k}"] .pt`); if (!d) return;
       const rb = r.getBoundingClientRect(), db = d.getBoundingClientRect(), left = LEFT.includes(k);
       const x0 = (left ? rb.right : rb.left) - W.left, y0 = rb.top + rb.height / 2 - W.top;
-      const x1 = x0 + (left ? 14 : -14), dx = db.left + db.width / 2 - W.left, dy = db.top + db.height / 2 - W.top;
-      out += `<polyline class="${k === sel ? 'on' : has(k) ? 'done' : ''}" points="${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y0.toFixed(1)} ${dx.toFixed(1)},${dy.toFixed(1)}"/>`;
+      const dx = db.left + db.width / 2 - W.left, dy = db.top + db.height / 2 - W.top;
+      // run level from the row, then a short final angle onto the dot
+      const xb = dx + (left ? -16 : 16);
+      const cls = k === sel ? 'on' : has(k) ? 'done' : '';
+      out += `<polyline class="${cls}" points="${x0.toFixed(1)},${y0.toFixed(1)} ${xb.toFixed(1)},${y0.toFixed(1)} ${dx.toFixed(1)},${dy.toFixed(1)}"/>`
+        + `<circle class="cap ${cls}${has(k) ? ' filled' : ''}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${has(k) ? 4.6 : 3.4}"/>`
+        + (has(k) ? `<path class="cap-tick" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" d="M-2.2 0.1 L-0.7 1.6 L2.3 -1.6"/>` : '');
     });
     leads.innerHTML = out;
   }

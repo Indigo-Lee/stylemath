@@ -7,8 +7,8 @@
 <meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1796884882">
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Arimo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1797212080">
 <script src="bg.js?v=1796857650"></script>
 </head>
 <body>
@@ -20,27 +20,28 @@
   <!-- PROFILE -->
   <section id="profile" class="tab on">
     <div class="hero-row">
-    <div class="hero">
-      <h1 class="w w1">Style</h1>
-      <div class="sub"><p>The math behind<br>looking good</p>
-        <a class="cta" href="#bodyCard">Start searching ↗</a></div>
-      <h1 class="w w2">Math</h1>
-    </div>
     <aside class="shot" aria-hidden="true">
       <video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
       <canvas id="rings"></canvas>
       <div class="polo-call" id="poloCall"></div>
     </aside>
+    <div class="hero hero-logo">
+      <div class="logo-wrap">
+        <h1 class="logo">StyleMath</h1>
+        <p class="tagline">The math behind looking good</p>
+        <a class="cta" href="#bodyCard">Start searching ↗</a>
+      </div>
+    </div>
     </div>
 
-    <div class="about">
+    <div class="about card">
       <h2>What is StyleMath?</h2>
-      <p class="about-lead">Take the guesswork out of online shopping. StyleMath uses your measurements, your coloring and your taste to rank secondhand listings by how well they'll actually fit and suit you.</p>
-      <div class="about-pts">
-        <div><b>Fit</b><span>Your measurements against each listing's sizes, garment by garment.</span></div>
-        <div><b>Color</b><span>Your skin, hair and eyes, matched to the shades that flatter them.</span></div>
-        <div><b>Taste</b><span>The brands, vibes and photos you already love.</span></div>
-      </div>
+      <p>Tell us your size and coloring once. We rank secondhand clothes by how well they'll fit you and suit you.</p>
+      <ol class="about-steps">
+        <li><b>1</b>Add your measurements</li>
+        <li><b>2</b>Add your colors</li>
+        <li><b>3</b>See your best matches</li>
+      </ol>
     </div>
 
     <div class="card" id="bodyCard">
@@ -189,7 +190,7 @@
 
 <script src="engine.js?v=1796857650"></script>
 <script src="app.js?v=1796874301"></script>
-<script src="bodymap.js?v=1796884864"></script>
-<script src="tee.js?v=1796874301"></script>
+<script src="bodymap.js?v=1797212043"></script>
+<script src="tee.js?v=1797212037"></script>
 </body>
 </html>

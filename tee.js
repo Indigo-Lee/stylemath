@@ -88,7 +88,7 @@
       if (whole && inch % 4 === 0) {
         const b = project([cx, -ring.w * .28, cz], ring, rotX, rotZ), nb = project([ring.r * Math.cos(a + .02), -ring.w * .28, ring.r * Math.sin(a + .02)], ring, rotX, rotZ);
         g.save(); g.translate(b.x, b.y); let ang = Math.atan2(nb.y - b.y, nb.x - b.x); if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang);
-        g.font = `500 ${Math.max(6, 7 * b.k)}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
+        g.font = `500 ${Math.max(6, 7 * b.k)}px 'Helvetica Neue', Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
       }
     }
     g.globalAlpha = 1;
