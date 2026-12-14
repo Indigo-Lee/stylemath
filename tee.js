@@ -95,7 +95,7 @@
     if (mc.width !== mw || mc.height !== mh) { mc.width = mw; mc.height = mh; }
     // reproduce the video's object-fit: cover placement inside the panel
     const cb = cv.getBoundingClientRect(), vb = video.getBoundingClientRect(), vw = video.videoWidth, vh = video.videoHeight;
-    const sc = Math.max(vb.width / vw, vb.height / vh), dw = vw * sc, dh = vh * sc;
+    const sc = (getComputedStyle(video).objectFit === "contain" ? Math.min : Math.max)(vb.width / vw, vb.height / vh), dw = vw * sc, dh = vh * sc;
     // read the real object-position so the cutout always lines up with what's on screen
     const op = getComputedStyle(video).objectPosition.split(' ').map(v => parseFloat(v) / 100);
     const x0 = vb.left - cb.left + (vb.width - dw) * (isNaN(op[0]) ? .5 : op[0]), y0 = vb.top - cb.top + (vb.height - dh) * (isNaN(op[1]) ? .5 : op[1]);

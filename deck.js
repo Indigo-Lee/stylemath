@@ -17,7 +17,6 @@
     if (i % 2 === 0 && pats[i / 2]) CARDS.push(pats[i / 2]);
     if (i > 100) break;
   }
-  const LABELS = ['Not me', '', 'Neutral', '', 'Very me'];
 
   const list = id => ($('#' + id).value || '').split(',').map(s => s.trim()).filter(Boolean);
   const setList = (id, arr) => { $('#' + id).value = [...new Set(arr)].join(', '); };
@@ -41,13 +40,13 @@
     const c = CARDS[i], v = q.deck[c.id];
     card.className = 'deck-card' + (dir ? ' in-' + dir : '');
     card.innerHTML = `
-      <small class="deck-kind">${c.kind}</small>
+      <div class="deck-top"><small class="deck-kind">${c.kind}</small><small class="deck-idx">${String(i + 1).padStart(2, '0')} / ${CARDS.length}</small></div>
       <div class="deck-name">${c.name}</div>
       <div class="deck-sub">${c.sub}</div>
-      <p class="deck-q">How much do you like it?</p>
-      <div class="deck-rate">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${v === n ? 'on' : ''}"><b>${n}</b><span>${LABELS[n - 1]}</span></button>`).join('')}</div>`;
+      <div class="deck-scale">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${v === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="deck-ends"><span>Not me</span><span>Very me</span></div>`;
     const rated = CARDS.filter(x => q.deck[x.id] != null).length;
-    $('#deckCount').textContent = `Card ${i + 1} of ${CARDS.length} · ${rated} rated`;
+    $('#deckCount').textContent = `${rated} of ${CARDS.length} rated`;
     $('#deckPrev').disabled = i === 0;
     void card.offsetWidth; card.classList.add('show');
   }

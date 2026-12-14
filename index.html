@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Lato:wght@300;400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1797212352">
+<link rel="stylesheet" href="styles.css?v=1797212722">
 <script src="bg.js?v=1796857650"></script>
 </head>
 <body>
@@ -20,10 +20,6 @@
   <!-- PROFILE -->
   <section id="profile" class="tab on">
     <div class="hero-row">
-    <aside class="shot" aria-hidden="true">
-      <video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
-      <canvas id="rings"></canvas>
-    </aside>
     <div class="hero hero-logo">
       <div class="logo-wrap">
         <h1 class="logo">StyleMath</h1>
@@ -31,6 +27,10 @@
         <a class="cta" href="#bodyCard">Start searching ↗</a>
       </div>
     </div>
+    <aside class="shot" aria-hidden="true">
+      <video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <canvas id="rings"></canvas>
+    </aside>
     </div>
 
     <div class="about card">
@@ -98,17 +98,23 @@
       <div class="card-head"><h2>Style</h2><span class="opt">Optional</span></div>
       <p class="hint">Everything here is optional. Add as much or as little as you like, and the ranking gets sharper the more it knows.</p>
 
-      <h3 class="first">Photos of things you love</h3>
-      <div class="inspo"><label class="inspo-add"><input type="file" id="inspoFiles" accept="image/*" multiple hidden><span>＋</span>Add photos</label><div id="inspoGrid" class="inspo-grid"></div></div>
-      <div id="inspoPalette" class="palette"></div>
-
-      <h3>Rate some styles</h3>
-      <div class="deck">
-        <div class="deck-stage"><div class="deck-card" id="deckCard"></div></div>
-        <div class="deck-foot">
-          <button type="button" class="ghost" id="deckPrev">← Back</button>
-          <span id="deckCount"></span>
-          <button type="button" class="ghost" id="deckSkip">Skip →</button>
+      <div class="style-split">
+        <div class="style-deck">
+          <h3 class="first">Rate some styles</h3>
+          <div class="deck">
+            <div class="deck-stage"><div class="deck-card" id="deckCard"></div></div>
+            <div class="deck-foot">
+              <button type="button" class="ghost" id="deckPrev">← Back</button>
+              <span id="deckCount"></span>
+              <button type="button" class="ghost" id="deckSkip">Skip →</button>
+            </div>
+          </div>
+        </div>
+        <div class="style-photos">
+          <h3 class="first">Photos of things you love</h3>
+          <p class="hint">Outfits or pieces you already like. We pull their colors and rank lookalikes higher.</p>
+          <div class="inspo"><label class="inspo-add"><input type="file" id="inspoFiles" accept="image/*" multiple hidden><span>＋</span>Add photos</label><div id="inspoGrid" class="inspo-grid"></div></div>
+          <div id="inspoPalette" class="palette"></div>
         </div>
       </div>
     </div>
@@ -135,7 +141,7 @@
       <div class="checks" id="cats"></div>
     </div>
 
-    <div class="actions"><button class="ghost" data-go="numbers">See my sizes &amp; colors</button><button class="primary" id="toNext">Start searching ↗</button></div>
+    <div class="actions"><button class="primary" id="toNext">Start searching ↗</button></div>
   </section>
 
   <!-- NUMBERS -->
@@ -195,8 +201,8 @@
 
 <script src="engine.js?v=1796857650"></script>
 <script src="app.js?v=1797212352"></script>
-<script src="deck.js?v=1797212352"></script>
+<script src="deck.js?v=1797212701"></script>
 <script src="bodymap.js?v=1797212043"></script>
-<script src="tee.js?v=1797212352"></script>
+<script src="tee.js?v=1797212701"></script>
 </body>
 </html>
