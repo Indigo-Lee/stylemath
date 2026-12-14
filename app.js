@@ -322,6 +322,7 @@ function renderFeed() {
         ${sw ? `<div class="dots">${sw}</div>` : ''}
         <ul class="why">${why.map(w => `<li>${w}</li>`).join('')}</ul>
         <div class="btns"><button data-r="-1">👎</button><button data-r="1" class="${r === 1 ? 'on' : ''}">👍</button><a href="${i.url}" target="_blank" rel="noopener">View ↗</a></div>
+        ${(o => o ? `<a class="orig" href="${o.url}" target="_blank" rel="noopener">${o.site === "the web" ? "Find the original" : "Original on " + o.site} ↗</a>` : '')(FM.findOriginal?.(i))}
       </div></article>`;
   }).join('');
 }
@@ -332,6 +333,7 @@ function factsLine(i) {
   if (f.material) out.push(f.material); if (f.era) out.push(f.era); if (f.cut) out.push(f.cut); if (f.madeIn) out.push('Made in ' + f.madeIn);
   if (i.condition) out.push(i.condition.replace(/Condition$/, '').replace(/([a-z])([A-Z])/g, '$1 $2'));
   if (f.flaw) out.push(`⚠ mentions “${f.flaw}”`);
+  const o = FM.findOriginal?.(i); if (o?.model) out.unshift(`Model: ${o.model}`);
   return out.length ? `<div class="facts">${out.map(x => `<span>${x}</span>`).join('')}</div>` : '';
 }
 function rate(url, v) {

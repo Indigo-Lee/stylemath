@@ -561,3 +561,5 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 
 .item .facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
 .item .facts span { font-size: 11px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-transform: none; }
+.item .orig { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.item .orig:hover { color: var(--ink); }

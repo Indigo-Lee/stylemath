@@ -107,3 +107,42 @@ FM.brandSize = (brand, gender, part, inches) => {
   }
   return { size: hit[0], range: hit[1], source: c.source };
 };
+
+// ---------- original product lookup ----------
+// Brand sites can't be read from here (browsers block cross-site reads, and brands block bots),
+// so we identify the exact model from the listing and link straight to it on the brand's own site.
+FM.BRAND_SITES = {
+  carhartt: 'carhartt.com', nike: 'nike.com', stussy: 'stussy.com', ralphlauren: 'ralphlauren.com', patagonia: 'patagonia.com',
+  thenorthface: 'thenorthface.com', levis: 'levi.com', adidas: 'adidas.com', champion: 'champion.com', dickies: 'dickies.com',
+  arcteryx: 'arcteryx.com', tommy: 'usa.tommy.com', hoka: 'hoka.com', uniqlo: 'uniqlo.com', underarmour: 'underarmour.com',
+  newbalance: 'newbalance.com', columbia: 'columbia.com', jcrew: 'jcrew.com', lululemon: 'lululemon.com', gap: 'gap.com',
+  oldnavy: 'oldnavy.gap.com', freepeople: 'freepeople.com', reformation: 'thereformation.com', zara: 'zara.com', aritzia: 'aritzia.com', hm: 'hm.com',
+};
+// style numbers and well-known model names, per brand
+FM.MODEL_PATTERNS = {
+  carhartt: [/\b([jkabc]\d{2,3})\b/, /\b(detroit|active|santa fe|chore|michigan|arctic|sandstone|duck|double knee|carpenter)\b(?:\s+(jacket|coat|jac|pants?|vest))?/],
+  levis: [/\b((?:50[1-9]|51\d|55\d|56\d|70\d)(?:\s?(?:xx|ct|t))?)\b/, /\b(type (?:i|ii|iii|1|2|3)|trucker|sherpa)\b(?:\s+jacket)?/],
+  nike: [/\b([a-z]{2}\d{4}-\d{3}|\d{6}-\d{3})\b/, /\b(tech fleece|acg|windrunner|club fleece|dri-fit|air force 1|dunk|air max \d+|vomero|pegasus|cortez|blazer)\b/],
+  patagonia: [/\b(2\d{4})\b/, /\b(retro-?x|synchilla|snap-?t|better sweater|baggies|nano puff|torrentshell|down sweater|r1|r2|isthmus|stand up)\b/],
+  thenorthface: [/\b(nf0a[a-z0-9]{3,5})\b/, /\b(nuptse|denali|mountain jacket|himalayan|thermoball|venture|apex|gotham|mcmurdo)\b/],
+  arcteryx: [/\b(beta|alpha|atom|gamma|zeta|cerium|squamish|covert|kyanite)\b(?:\s+(lt|ar|sv|sl|fl|mx|hoody|jacket))?/],
+  stussy: [/\b(8 ball|stock logo|world tour|dice|basic stussy|beach pant|big ol)\b/],
+  ralphlauren: [/\b(polo bear|big pony|custom fit|classic fit|slim fit|rrl|polo sport|cable[- ]knit|oxford)\b/],
+  adidas: [/\b([a-z]{2}\d{4})\b/, /\b(firebird|beckenbauer|sst|samba|gazelle|superstar|campus|track (?:jacket|top|pants))\b/],
+  dickies: [/\b(874|873|852|85283|1574|work shirt|eisenhower)\b/],
+  champion: [/\b(reverse weave)\b/],
+  columbia: [/\b(bugaboo|steens|pfg|interchange|whirlibird)\b/],
+  lululemon: [/\b(abc|align|define|scuba|wunder ?under|metal vent|pace breaker)\b/],
+};
+FM.findOriginal = item => {
+  const key = FM.brandKey(item.brand || ''), site = FM.BRAND_SITES[key];
+  if (!item.brand || /^(other|unbranded|vintage|handmade|custom)$/i.test(item.brand.trim())) return null;
+  const t = [item.title, item.alt, item.description].filter(Boolean).join(' ').toLowerCase();
+  let model = '';
+  for (const re of FM.MODEL_PATTERNS[key] || []) { const m = t.match(re); if (m) { model = m[0].trim(); break; } }
+  // no model found: fall back to the listing title (minus size/price noise)
+  const name = model || (item.title || item.alt || '').replace(/\b(size|sz)\s*\w+|\$\d+|vintage|y2k|\d+s\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!name) return null;
+  const brandName = (item.brand || '').trim();
+  return { model: model ? model.toUpperCase() : '', url: `https://www.google.com/search?q=${encodeURIComponent(`${site ? 'site:' + site + ' ' : ''}${brandName} ${name}`)}`, site: site || 'the web' };
+};
