@@ -16,6 +16,7 @@
   let sel = ORDER.find(k => !has(k)) || ORDER[0];
 
   const HMIN = 59, HMAX = 89; // height range in inches: 4'11" to 7'5"
+  const LIMITS = { height: [HMIN, HMAX], weight: [80, 400] };
   function has(k) { const v = profile.body[k]; return v !== '' && v != null && !isNaN(v) && +v > 0; }
   const base = () => BASE[profile.body.masc === 'women' ? 'women' : 'men'];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -260,10 +261,11 @@
     sel = k; refresh();
   });
   wrap.addEventListener('focusout', e => {
-    const row = e.target.closest('.bm-row[data-k="height"]'); if (!row || row.contains(e.relatedTarget)) return;
-    if (!has('height')) return;
-    const h = +profile.body.height, c = clamp(h, HMIN, HMAX);
-    if (c !== h) { profile.body.height = c; store.set('profile', profile); refresh(); }
+    // once you leave the row, snap into range: height 4'11"–7'5", weight 80–400 lb (stored in inches / pounds)
+    const row = e.target.closest('.bm-row'); if (!row || row.contains(e.relatedTarget)) return;
+    const k = row.dataset.k, lim = LIMITS[k]; if (!lim || !has(k)) return;
+    const v = +profile.body[k], c = clamp(v, lim[0], lim[1]);
+    if (c !== v) { profile.body[k] = c; store.set('profile', profile); refresh(); }
   });
   wrap.addEventListener('focusin', e => { const i = e.target.closest('.bm-row input'); if (i && i.dataset.k !== sel) select(i.dataset.k); });
   wrap.addEventListener('keydown', e => {
