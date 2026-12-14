@@ -1,20 +1,8 @@
 // Hero-side panel: product video with tape-measure rings orbiting the shirt,
-// plus one quiet callout cycling through the garment's measurements.
 (function () {
-  const cv = document.getElementById('rings'), call = document.getElementById('poloCall');
+  const cv = document.getElementById('rings');
   if (!cv) return;
   let g = cv.getContext('2d');
-
-  // ---------- callout ----------
-  const STEPS = [['Chest', 24.5, 'pit to pit'], ['Shoulders', 22, 'seam to seam'], ['Length', 28.5, 'shoulder to hem'], ['Sleeve', 9, 'seam to cuff'], ['Hem', 24, 'flat across']];
-  const fmt = v => (Math.round(v * 2) / 2).toFixed(1).replace('.0', '') + '″';
-  let step = 0;
-  function showStep() {
-    const [label, v, unit] = STEPS[step++ % STEPS.length];
-    call.classList.remove('show');
-    setTimeout(() => { call.innerHTML = `<small>${label}</small><strong>${fmt(v)}</strong><em>${unit}</em>`; call.classList.add('show'); }, 450);
-  }
-  showStep(); setInterval(() => { if (!document.hidden) showStep(); }, 3200);
 
   // ---------- rings ----------
   // each ring: a band of tape (radius r, height w) tilted in 3D, spinning about its own axis
@@ -88,7 +76,7 @@
       if (whole && inch % 4 === 0) {
         const b = project([cx, -ring.w * .28, cz], ring, rotX, rotZ), nb = project([ring.r * Math.cos(a + .02), -ring.w * .28, ring.r * Math.sin(a + .02)], ring, rotX, rotZ);
         g.save(); g.translate(b.x, b.y); let ang = Math.atan2(nb.y - b.y, nb.x - b.x); if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang);
-        g.font = `500 ${Math.max(6, 7 * b.k)}px 'Helvetica Neue', Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
+        g.font = `500 ${Math.max(6, 7 * b.k)}px Lato, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
       }
     }
     g.globalAlpha = 1;
@@ -108,7 +96,9 @@
     // reproduce the video's object-fit: cover placement inside the panel
     const cb = cv.getBoundingClientRect(), vb = video.getBoundingClientRect(), vw = video.videoWidth, vh = video.videoHeight;
     const sc = Math.max(vb.width / vw, vb.height / vh), dw = vw * sc, dh = vh * sc;
-    const x0 = vb.left - cb.left + (vb.width - dw) * .5, y0 = vb.top - cb.top + (vb.height - dh) * .4;
+    // read the real object-position so the cutout always lines up with what's on screen
+    const op = getComputedStyle(video).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const x0 = vb.left - cb.left + (vb.width - dw) * (isNaN(op[0]) ? .5 : op[0]), y0 = vb.top - cb.top + (vb.height - dh) * (isNaN(op[1]) ? .5 : op[1]);
     mx.clearRect(0, 0, mw, mh); mx.drawImage(video, x0 * m, y0 * m, dw * m, dh * m);
     const img = mx.getImageData(0, 0, mw, mh), d = img.data;
     const dark = new Uint8Array(mw * mh);

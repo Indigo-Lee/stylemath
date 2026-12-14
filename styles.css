@@ -2,7 +2,7 @@
   --bg: #140e09; --card: rgba(34, 24, 16, .62); --card-solid: #22180f; --ink: #fff0cf; --muted: #c9b694; --line: rgba(255, 240, 207, .14);
   --field: rgba(10, 6, 3, .45); --accent: #fff0cf; --accent-ink: #2a1b10; --caramel: #e2b17a;
   --good: #9fc27a; --mid: #e2b17a; --bad: #e07a5f; --radius: 6px;
-  --display: 'Helvetica Neue', Helvetica, Arimo, Arial, sans-serif; --sans: 'Helvetica Neue', Helvetica, Arimo, Arial, sans-serif; --logo: 'Syncopate', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Lato', 'Helvetica Neue', Arial, sans-serif; --sans: 'Lato', 'Helvetica Neue', Arial, sans-serif; --logo: 'Syncopate', 'Helvetica Neue', Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -466,3 +466,40 @@ h2 { font-size: 21px; }
 .hero-row .shot video { top: 0; height: 100%; object-position: 50% 12%; }
 .bm-row { padding-top: 3px; padding-bottom: 3px; }
 .bm-v input { padding: 4px 8px; font-size: 14px; }
+
+/* ---------- Lato everywhere (logo stays Syncopate) ---------- */
+h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em; }
+.about-steps li, .bm-l { font-weight: 700; }
+
+/* ---------- hero: the spinning shirt is the whole show ---------- */
+.hero-row .shot video { transform: scale(1.14); transform-origin: 50% 42%; }
+
+/* ---------- style deck ---------- */
+.card-head { display: flex; align-items: baseline; gap: 12px; }
+.card-head .opt { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--caramel); border: 1px solid rgba(226,177,122,.45); border-radius: 999px; padding: 2px 9px; }
+.deck { margin-top: 4px; }
+.deck-stage { display: flex; justify-content: center; padding: 6px 0; overflow: hidden; }
+.deck-card { width: min(520px, 100%); background: linear-gradient(160deg, rgba(255,240,207,.07), rgba(255,240,207,.02)); border: 1px solid var(--line); border-radius: 14px; padding: 26px 26px 22px; text-align: center; outline: none; opacity: 0; transform: translateX(0); transition: opacity .28s ease, transform .28s ease; box-shadow: 0 24px 60px -30px rgba(0,0,0,.8); }
+.deck-card.in-next { transform: translateX(40px); } .deck-card.in-prev { transform: translateX(-40px); }
+.deck-card.show { opacity: 1; transform: translateX(0); }
+.deck-kind { font: 700 11px var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--caramel); }
+.deck-name { font: 700 34px/1.1 var(--sans); margin: 8px 0 6px; }
+.deck-sub { color: var(--muted); font-size: 13px; min-height: 1.4em; }
+.deck-q { margin: 20px 0 10px; font-size: 14px; }
+.deck-rate { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.deck-rate button { border: 1px solid var(--line); background: rgba(20,14,9,.5); color: var(--ink); border-radius: 8px; padding: 10px 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all .15s; }
+.deck-rate button b { font: 700 18px var(--sans); }
+.deck-rate button span { font-size: 10px; color: var(--muted); min-height: 1.3em; }
+.deck-rate button:hover { border-color: var(--ink); }
+.deck-rate button.on { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
+.deck-rate button.on span { color: var(--accent-ink); }
+.deck-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: min(520px, 100%); margin: 12px auto 0; }
+.deck-foot span { color: var(--muted); font-size: 13px; }
+.deck-foot button { padding: 7px 14px; }
+.deck-foot button:disabled { opacity: .35; }
+
+/* ---------- smaller fit & shopping panel ---------- */
+.card-sm { padding-top: 18px; padding-bottom: 18px; }
+.card-sm h2 { font-size: 17px; margin-bottom: 12px; }
+.card-sm .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.card-sm h3 { margin-top: 14px; }

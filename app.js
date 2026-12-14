@@ -56,9 +56,9 @@ function toDisplay(v, kind) { if (v == null || v === '') return ''; if (profile.
 function fromDisplay(v, kind) { if (v === '' || v == null) return ''; v = +v; if (profile.units !== 'metric') return v; return kind === 'len' ? v / 2.54 : kind === 'wt' ? v * 2.20462 : v; }
 
 function buildForm() {
-  $('#archetypes').innerHTML = Object.entries(FM.ARCHETYPES).map(([a, words]) =>
+  if ($('#archetypes')) $('#archetypes').innerHTML = Object.entries(FM.ARCHETYPES).map(([a, words]) =>
     `<div class="a">${a} <small>${words.slice(0, 4).join(', ')}…</small><div class="seg" data-arch="${a}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('');
-  $('#patterns').innerHTML = Object.keys(FM.PATTERNS).map(p =>
+  if ($('#patterns')) $('#patterns').innerHTML = Object.keys(FM.PATTERNS).map(p =>
     `<div class="p">${p}<div class="seg" data-pat="${p}"><button type="button" data-v="hate">Hate</button><button type="button" data-v="">Fine</button><button type="button" data-v="love">Love</button></div></div>`).join('');
   $('#cats').innerHTML = Object.entries(CAT_LABELS).map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"> ${l}</label>`).join('');
   $('#seasonOverride').innerHTML = '<option value="">Calculate it for me</option>' + Object.keys(FM.SEASONS).map(s => `<option>${s}</option>`).join('');
@@ -102,11 +102,12 @@ $('#units').onchange = () => { readForm(); profile.units = $('#units').value; st
 const POPULAR_BRANDS = ['Ralph Lauren', 'Carhartt', "Levi's", 'Stüssy', 'Patagonia', 'Nike', 'Arc\'teryx', 'The North Face', 'Dickies', 'Supreme', 'Polo Sport', 'Tommy Hilfiger', 'Champion', 'Adidas', 'Brandy Melville', 'Urban Outfitters', 'Reformation', 'Zara', 'Diesel', 'Ed Hardy', 'True Religion', 'Vivienne Westwood', 'Miu Miu', 'Free People'];
 const brandList = () => ($('#brandsLove').value || '').split(',').map(s => s.trim()).filter(Boolean);
 function renderBrandChips() {
+  if (!$('#brandChips')) return;
   const have = brandList().map(b => b.toLowerCase());
   const all = [...new Set([...POPULAR_BRANDS, ...brandList()])];
   $('#brandChips').innerHTML = all.map(b => `<button type="button" class="${have.includes(b.toLowerCase()) ? 'on' : ''}" data-brand="${b.replace(/"/g, '&quot;')}">${b}</button>`).join('');
 }
-$('#brandChips').addEventListener('click', e => {
+$('#brandChips')?.addEventListener('click', e => {
   const b = e.target.closest('[data-brand]'); if (!b) return;
   const name = b.dataset.brand, list = brandList(), i = list.findIndex(x => x.toLowerCase() === name.toLowerCase());
   if (i >= 0) list.splice(i, 1); else list.push(name);
