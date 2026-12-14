@@ -549,7 +549,7 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .style-photos .inspo-grid figure { width: auto; height: 150px; }
 
 /* ---- round 6: rings become a small gyroscope mark in the logo card's corner ---- */
-.rings-mark { position: absolute; left: 22px; bottom: 20px; width: 84px; height: 84px; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 6px rgba(236,203,156,.35)); }
+.rings-mark { position: absolute; left: 22px; bottom: 18px; width: 104px; height: 104px; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 6px rgba(236,203,156,.35)); }
 
 /* height as feet + inches */
 .bm-row.ftin .bm-v input { width: 34px; text-align: right; }

@@ -15,6 +15,7 @@
   const META = Object.fromEntries(BODY_FIELDS.map(([k, label, kind, hint]) => [k, { label, kind, hint }]));
   let sel = ORDER.find(k => !has(k)) || ORDER[0];
 
+  const HMIN = 59, HMAX = 89; // height range in inches: 4'11" to 7'5"
   function has(k) { const v = profile.body[k]; return v !== '' && v != null && !isNaN(v) && +v > 0; }
   const base = () => BASE[profile.body.masc === 'women' ? 'women' : 'men'];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -45,7 +46,8 @@
     let arm = len('sleeve');
     if (has('armSpan')) arm = (arm + clamp(1 + ((+B.armSpan / h) / (b.armSpan / b.height) - 1) * 2.4, .8, 1.25)) / 2;
     return {
-      H: clamp(h / b.height, .9, 1.08),
+      // 7'5" fills the frame; shorter people get visibly shorter (softened a little so 4'11" still reads clearly)
+      H: 1.07 * (clamp(h, HMIN, HMAX) / HMAX) ** .8,
       neck: girth('neck'), shoulders: girth('shoulders'), chest: girth('chest'), waist: girth('waist'),
       pantWaist: girth('pantWaist'), hips: girth('hips'), thigh: girth('thigh'), calf: girth('calf'),
       bicep: girth('bicep'), wrist: girth('wrist'), foot: girth('footLength'),
@@ -253,6 +255,12 @@
     profile.body[k] = v === '' || isNaN(v) ? '' : v;
     store.set('profile', profile);
     sel = k; refresh();
+  });
+  wrap.addEventListener('focusout', e => {
+    const row = e.target.closest('.bm-row[data-k="height"]'); if (!row || row.contains(e.relatedTarget)) return;
+    if (!has('height')) return;
+    const h = +profile.body.height, c = clamp(h, HMIN, HMAX);
+    if (c !== h) { profile.body.height = c; store.set('profile', profile); refresh(); }
   });
   wrap.addEventListener('focusin', e => { const i = e.target.closest('.bm-row input'); if (i && i.dataset.k !== sel) select(i.dataset.k); });
   wrap.addEventListener('keydown', e => {

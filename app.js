@@ -6,7 +6,7 @@ const store = {
 };
 
 const BODY_FIELDS = [
-  ['height', 'Height', 'len', 'Barefoot, standing straight against a wall'],
+  ['height', 'Height', 'len', 'Barefoot, standing straight against a wall. Anywhere from 4′11″ to 7′5″'],
   ['weight', 'Weight', 'wt', 'Morning weight is most consistent'],
   ['chest', 'Chest / bust', 'len', 'Around the fullest part of your chest, tape under your armpits'],
   ['waist', 'Natural waist', 'len', 'Around your narrowest point, just above the belly button'],

@@ -55,6 +55,21 @@
         }
       }
     }
+    // a bright bead riding each ring
+    for (const ring of RINGS) {
+      const b = pt(t * ring.speed * 3 + ring.ax * 3, ring, t), depth = (b.z + 1) / 2;
+      g.fillStyle = `rgba(255,236,200,${.35 + depth * .65})`; g.beginPath(); g.arc(b.x, b.y, 1.1 + depth * 1.1, 0, Math.PI * 2); g.fill();
+    }
+    // faint fixed outer dial: fine ticks, slowly turning
+    const cx = W / 2, R1 = W * .485, R2 = W * .455;
+    g.strokeStyle = 'rgba(236,203,156,.28)'; g.lineWidth = .6;
+    for (let i = 0; i < 72; i++) {
+      const a = i / 72 * Math.PI * 2 - t * .05, r2 = i % 6 === 0 ? R2 - W * .02 : R2;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * R1, cx + Math.sin(a) * R1); g.lineTo(cx + Math.cos(a) * r2, cx + Math.sin(a) * r2); g.stroke();
+    }
+    // small inner ring around the core
+    g.strokeStyle = 'rgba(236,203,156,.55)'; g.lineWidth = .7;
+    g.beginPath(); g.arc(cx, cx, W * .1, t * .8, t * .8 + Math.PI * 1.6); g.stroke();
     // glowing core
     const r = W * .05, grd = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, r * 4);
     grd.addColorStop(0, 'rgba(255,236,200,.95)'); grd.addColorStop(.25, 'rgba(236,203,156,.5)'); grd.addColorStop(1, 'rgba(236,203,156,0)');
