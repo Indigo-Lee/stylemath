@@ -269,6 +269,7 @@ async function importPayload(data) {
     it.cat = FM.category(text);
     it.colorNames = colorNamesFrom([it.alt, it.title].join(' '));
     it.meas = FM.parseMeasurements([it.title, it.description].join(' '));
+    it.facts = FM.listingFacts([it.alt, it.title, it.description].join(' '));
     delete it.feats;
     if (!known.has(it.url)) added++;
     known.set(it.url, it);
@@ -316,12 +317,22 @@ function renderFeed() {
       <div class="ph"><img loading="lazy" src="${i.img.replace(/\/P\d+\.jpg$/, '/P6.jpg')}" alt="${(i.alt || '').replace(/"/g, '')}"><span class="score">${pct(s.total)}</span></div>
       <div class="body">
         <div><div class="t">${i.brand || i.alt || 'Listing'}</div><div class="s">${[i.size, i.price ? (i.currency || '$') + i.price : '', CAT_LABELS[i.cat]].filter(Boolean).join(' · ')}</div></div>
+        ${factsLine(i)}
         <div class="bars">${bars}</div>
         ${sw ? `<div class="dots">${sw}</div>` : ''}
         <ul class="why">${why.map(w => `<li>${w}</li>`).join('')}</ul>
         <div class="btns"><button data-r="-1">👎</button><button data-r="1" class="${r === 1 ? 'on' : ''}">👍</button><a href="${i.url}" target="_blank" rel="noopener">View ↗</a></div>
       </div></article>`;
   }).join('');
+}
+// what we know about the piece itself: real measurements, fabric, era, cut, origin, condition
+function factsLine(i) {
+  const m = i.meas || {}, f = i.facts || {}, out = [];
+  if (m.p2p) out.push(`${m.p2p}″ pit-to-pit`); if (m.length) out.push(`${m.length}″ long`); if (m.waist) out.push(`${m.waist}″ waist`); if (m.inseam) out.push(`${m.inseam}″ inseam`);
+  if (f.material) out.push(f.material); if (f.era) out.push(f.era); if (f.cut) out.push(f.cut); if (f.madeIn) out.push('Made in ' + f.madeIn);
+  if (i.condition) out.push(i.condition.replace(/Condition$/, '').replace(/([a-z])([A-Z])/g, '$1 $2'));
+  if (f.flaw) out.push(`⚠ mentions “${f.flaw}”`);
+  return out.length ? `<div class="facts">${out.map(x => `<span>${x}</span>`).join('')}</div>` : '';
 }
 function rate(url, v) {
   const it = items.find(i => i.url === url); if (!it) return;
@@ -370,6 +381,7 @@ document.addEventListener('keydown', e => {
 items.forEach(it => {
   it.cat = FM.category([it.alt, it.title, it.description].join(' '));
   it.meas = FM.parseMeasurements([it.title, it.description].join(' '));
+  it.facts = FM.listingFacts([it.alt, it.title, it.description].join(' '));
   if (/full price|price drop/i.test(it.size || '')) it.size = '';
   delete it.feats;
 });

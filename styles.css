@@ -558,3 +558,6 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .bm-row.ftin .bm-v input[data-part="ft"] { width: 24px; }
 .search-status { margin-top: 12px; padding: 10px 14px; border-left: 2px solid var(--caramel, #c69c6d); background: rgba(255,240,207,.05); }
 .plan-list { margin-top: 12px; } .plan-list summary { cursor: pointer; color: var(--muted); font-size: 13px; } .plan-list .searches { margin-top: 10px; }
+
+.item .facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.item .facts span { font-size: 11px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); text-transform: none; }

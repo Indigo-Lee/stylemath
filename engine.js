@@ -371,6 +371,22 @@ FM.parseMeasurements = text => {
   return out;
 };
 
+// Everything else a listing tells us about the piece: fabric, era, cut, origin.
+FM.listingFacts = text => {
+  const t = (text || '').toLowerCase(), f = {};
+  const pct = [...t.matchAll(/(\d{1,3})\s*%\s*(organic cotton|cotton|wool|merino|cashmere|polyester|nylon|linen|silk|viscose|rayon|acrylic|elastane|spandex|lyocell|tencel|modal|leather|hemp)/g)].map(m => `${m[1]}% ${m[2]}`);
+  const words = ['cashmere', 'merino', 'wool', 'linen', 'silk', 'leather', 'suede', 'denim', 'corduroy', 'fleece', 'flannel', 'cotton', 'nylon', 'polyester', 'gore-tex', 'canvas', 'duck canvas', 'mesh', 'velvet', 'satin', 'knit'];
+  f.material = pct.length ? pct.slice(0, 3).join(', ') : words.filter(w => new RegExp('\\b' + w + '\\b').test(t)).slice(0, 2).join(', ');
+  const era = t.match(/\b(y2k|[5-9]0s|00s|20[01]\d|19[5-9]\d)\b/);
+  f.era = era ? era[1].toUpperCase().replace(/^(\d0)S$/, "'$1s") : /\bvintage\b/.test(t) ? 'Vintage' : '';
+  f.cut = ['oversized', 'boxy', 'cropped', 'baggy', 'relaxed', 'slim', 'skinny', 'straight leg', 'wide leg', 'regular fit', 'tall'].find(w => t.includes(w)) || '';
+  const made = t.match(/made in (the )?(usa|u\.s\.a|america|italy|japan|portugal|uk|england|canada|france|korea|china|bangladesh|vietnam|india|turkey|mexico)/);
+  f.madeIn = made ? made[2].toUpperCase().replace('U.S.A', 'USA').replace('AMERICA', 'USA') : '';
+  const flaw = t.match(/\b(stain|hole|tear|rip|fading|faded|pilling|bobbling|distressed|missing button)\w*/);
+  f.flaw = flaw ? flaw[0] : '';
+  return f;
+};
+
 FM.parseSize = (label, cat) => {
   const s = (label || '').toUpperCase().trim();
   if (!s) return null;
