@@ -48,6 +48,7 @@ function showTab(name) {
 $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $$('[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
 $('#toNext').onclick = () => showTab(items.length ? 'feed' : 'shop');
+$('#searchDepop') && ($('#searchDepop').onclick = startDepopSearch);
 $('#home').onclick = () => showTab('profile');
 
 // ------------------------------------------------------------------ profile form
@@ -201,23 +202,43 @@ function renderShop() {
   fetch('bookmarklet.js').then(r => r.text()).then(src => {
     $('#bookmarklet').href = 'javascript:' + encodeURIComponent(src.replace('__APP__', app));
   });
-  const g = profile.body.masc === 'women' ? "women's" : profile.body.masc === 'men' ? "men's" : '';
-  const q = profile.quiz, b = FM.analyzeBody(bodyInches());
-  const tops = Object.entries(q.archetypes || {}).filter(([, v]) => v >= 4).sort((a, b) => b[1] - a[1]).map(([a]) => a);
-  const cats = q.categories?.length ? q.categories : ['top', 'outer', 'bottom'];
-  const catWord = { top: 'top', outer: 'jacket', bottom: b.waistSize ? `jeans ${b.waistSize}` : 'jeans', shoes: b.shoe ? `shoes ${b.shoe}` : 'shoes', dress: 'dress', accessory: 'accessories' };
-  const queries = [];
-  for (const c of cats) {
-    const styles = tops.length ? tops.slice(0, 2) : ['vintage'];
-    for (const s of styles) queries.push(`${g} ${FM.ARCHETYPES[s]?.[0] || s} ${catWord[c]}`.trim());
-  }
-  (q.brandsLove || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).forEach(br => queries.push(`${g} ${br}`.trim()));
-  $('#searches').innerHTML = [...new Set(queries)].slice(0, 12).map(s => `<a target="_blank" rel="noopener" href="https://www.depop.com/search/?q=${encodeURIComponent(s)}">${s}</a>`).join('');
+  const plan = searchPlan();
+  $('#searches').innerHTML = plan.queries.map(q => `<a target="_blank" rel="noopener" href="https://www.depop.com/search/?q=${encodeURIComponent(q)}">${q}</a>`).join('');
+  $('#planInfo').textContent = `${plan.queries.length} searches · looking for ${plan.sizes.filter(Boolean).join(', ') || 'any size'}`;
   $('#importInfo').textContent = items.length ? `${items.length} listings saved, ${Object.keys(ratings).length} rated.` : 'Nothing imported yet.';
 }
 $('#bookmarklet').onclick = e => { e.preventDefault(); alert('Drag this button to your bookmarks bar, then click it while you are on a Depop page.'); };
 $('#clearItems').onclick = () => { if (confirm('Remove all imported listings?')) { items = []; store.set('items', items); renderShop(); updateCount(); } };
 $('#resetModel').onclick = () => { if (confirm('Forget everything learned from your likes and dislikes?')) { model = new FM.Model(); ratings = {}; store.set('model', model); store.set('ratings', ratings); renderShop(); } };
+
+// ------------------------------------------------------------------ one-click Depop search
+// The searches StyleMath runs for you: your top styles and loved brands, crossed with what you're shopping for.
+function searchPlan() {
+  const g = profile.body.masc === 'women' ? "women's" : profile.body.masc === 'men' ? "men's" : '';
+  const q = profile.quiz, b = FM.analyzeBody(bodyInches());
+  const vibes = Object.entries(q.archetypes || {}).filter(([, v]) => v >= 4).sort((a, b) => b[1] - a[1]).map(([a]) => a);
+  const brands = (q.brandsLove || '').split(',').map(s => s.trim()).filter(Boolean);
+  const cats = q.categories?.length ? q.categories : ['top', 'outer', 'bottom'];
+  const catWord = { top: 'top', outer: 'jacket', bottom: b.waistSize ? `jeans ${b.waistSize}` : 'jeans', shoes: b.shoe ? `shoes ${b.shoe}` : 'shoes', dress: 'dress', accessory: 'accessories' };
+  const out = [];
+  brands.slice(0, 5).forEach((br, i) => out.push(`${g} ${br} ${catWord[cats[i % cats.length]]}`.trim()));
+  for (const c of cats) for (const v of (vibes.length ? vibes.slice(0, 2) : ['vintage'])) out.push(`${g} ${FM.ARCHETYPES[v]?.[0] || v} ${catWord[c]}`.trim());
+  const sizes = [b.topSize, b.bottomLetter, b.waistSize || '', b.shoe || ''].filter(Boolean).map(String);
+  return { queries: [...new Set(out)].slice(0, 12), sizes };
+}
+let depopTab = null;
+function startDepopSearch() {
+  const plan = searchPlan();
+  depopTab = window.open('https://www.depop.com/search/?q=' + encodeURIComponent(plan.queries[0] || 'vintage'), 'stylemath-depop');
+  showTab('shop');
+  $('#searchStatus').hidden = false;
+  $('#searchStatus').textContent = 'Depop is open in a new tab. Click “StyleMath” in your bookmarks bar there. It runs every search and sends the results back here.';
+}
+addEventListener('message', e => {
+  if (e.origin !== 'https://www.depop.com') return;
+  if (e.data?.type === 'stylemath-hello') e.source.postMessage({ type: 'stylemath-plan', plan: searchPlan() }, e.origin);
+  if (e.data?.type === 'stylemath-import' && e.data.data?.items) { $('#searchStatus').hidden = true; importPayload(e.data.data); }
+});
 
 // ------------------------------------------------------------------ import
 function colorNamesFrom(text) {

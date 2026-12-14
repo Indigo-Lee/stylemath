@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Archivo:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1797274896">
-<script src="bg.js?v=1797274896"></script>
+<link rel="stylesheet" href="styles.css?v=1797275764">
+<script src="bg.js?v=1797275764"></script>
 </head>
 <body>
 <header class="top">
@@ -146,17 +146,19 @@
 
   <!-- SHOP -->
   <section id="shop" class="tab">
-    <div class="intro"><h1>Pull listings from <em>Depop</em></h1>
-      <p>Depop blocks automated scrapers, so StyleMath reads the listings you open in your own browser.</p></div>
+    <div class="intro"><h1>Search <em>Depop</em> for me</h1>
+      <p>StyleMath runs a set of Depop searches built from your profile, reads the listings, and ranks them by fit, pigmentation and style.</p></div>
     <div class="card steps">
-      <div class="step"><b>1</b><div><h3>Add the button to your bookmarks bar</h3>
-        <p>Drag this to your bookmarks bar (press <kbd>⌘</kbd><kbd>Shift</kbd><kbd>B</kbd> if you can't see the bar):</p>
-        <a id="bookmarklet" class="bm" href="#">＋ Send to StyleMath</a></div></div>
-      <div class="step"><b>2</b><div><h3>Open a Depop search</h3>
-        <p>Use one of these, made from your profile, or any Depop search, category or shop page:</p>
-        <div id="searches" class="searches"></div></div></div>
-      <div class="step"><b>3</b><div><h3>Click “Send to StyleMath” on that page</h3>
-        <p>It scrolls to load about 80 listings, reads the first 40 descriptions for measurements, then shows an “Open in StyleMath” button. That takes about 30 seconds.</p></div></div>
+      <div class="step"><b>1</b><div><h3>One time: add StyleMath to your bookmarks bar</h3>
+        <p>Drag this to your bookmarks bar (press <kbd>⌘</kbd><kbd>Shift</kbd><kbd>B</kbd> if you can't see the bar). If you added an older version, drag it again to replace it.</p>
+        <a id="bookmarklet" class="bm" href="#">＋ StyleMath</a></div></div>
+      <div class="step"><b>2</b><div><h3>Open Depop</h3>
+        <p id="planInfo" class="hint"></p>
+        <button class="primary" id="searchDepop" type="button">Search Depop for me ↗</button>
+        <p id="searchStatus" class="search-status" hidden></p>
+        <details class="plan-list"><summary>See the searches</summary><div id="searches" class="searches"></div></details></div></div>
+      <div class="step"><b>3</b><div><h3>Click “StyleMath” in your bookmarks bar on the Depop tab</h3>
+        <p>It runs every search in the background (about 2 minutes), reads descriptions for real measurements, and sends everything back here ranked.</p></div></div>
     </div>
     <div class="card"><h2>Imported</h2><p id="importInfo" class="hint"></p>
       <div class="row"><button class="ghost" id="clearItems">Clear listings</button><button class="ghost" id="resetModel">Reset what it learned</button></div></div>
@@ -192,10 +194,11 @@
   </div>
 </div>
 
-<script src="engine.js?v=1797274896"></script>
-<script src="app.js?v=1797274896"></script>
-<script src="deck.js?v=1797274896"></script>
-<script src="bodymap.js?v=1797274896"></script>
-<script src="tee.js?v=1797274896"></script>
+<script src="engine.js?v=1797275764"></script>
+<script src="sizecharts.js?v=1797275764"></script>
+<script src="app.js?v=1797275764"></script>
+<script src="deck.js?v=1797275764"></script>
+<script src="bodymap.js?v=1797275764"></script>
+<script src="tee.js?v=1797275764"></script>
 </body>
 </html>

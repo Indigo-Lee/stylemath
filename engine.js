@@ -405,13 +405,19 @@ FM.fitScore = (item, body, profile) => {
     const ins = meas.inseam || size?.inseam;
     if (ins && body.inseam) { score = 0.65 * score + 0.35 * gauss(ins - body.inseam - (profile.quiz.stack ? 1.5 : 0), 1.3); why.push(`inseam ${ins}″ vs your ${body.inseam}″`); }
   } else if (size?.kind === 'letter') {
-    const mine = cat === 'bottom' ? body.bottomLetter : body.topSize;
+    let mine = cat === 'bottom' ? body.bottomLetter : body.topSize;
+    // use the brand's own size chart when we have it: a Nike L and a Stüssy L are different shirts
+    const B = profile.body, bodyIn = cat === 'bottom' ? +(B.pantWaist || B.waist) : +B.chest;
+    const brandFit = FM.brandSize?.(item.brand || item.title, B.masc === 'women' ? 'women' : 'men', cat === 'bottom' ? 'bottom' : 'top', bodyIn);
+    if (brandFit) mine = brandFit.size;
     if (mine) {
       let d = letterDist(size.v, mine);
       const fit = cat === 'bottom' ? profile.quiz.fitBottom : profile.quiz.fitTop;
       if (fit === 'oversized' && FM.LETTERS.indexOf(size.v) === FM.LETTERS.indexOf(mine) + 1) d = 0;
       score = [1, 0.5, 0.12][Math.min(d, 2)]; known = true;
-      why.push(`size ${size.v} vs your ${mine}${fit === 'oversized' ? ' (sizing up for oversized)' : ''}`);
+      why.push(brandFit
+        ? `${item.brand} ${size.v}; by ${item.brand}'s chart you're a ${mine} (${brandFit.range[0]}–${brandFit.range[1]}″ ${cat === 'bottom' ? 'waist' : 'chest'})${fit === 'oversized' ? ', sizing up for oversized' : ''}`
+        : `size ${size.v} vs your ${mine}${fit === 'oversized' ? ' (sizing up for oversized)' : ''}`);
     }
   } else if (size?.kind === 'shoe' && body.shoe) {
     let v = size.v, sys = size.sys || 'US';
