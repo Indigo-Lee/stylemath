@@ -143,6 +143,6 @@ FM.findOriginal = item => {
   // no model found: fall back to the listing title (minus size/price noise)
   const name = model || (item.title || item.alt || '').replace(/\b(size|sz)\s*\w+|\$\d+|vintage|y2k|\d+s\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (!name) return null;
-  const brandName = (item.brand || '').trim();
-  return { model: model ? model.toUpperCase() : '', url: `https://www.google.com/search?q=${encodeURIComponent(`${site ? 'site:' + site + ' ' : ''}${brandName} ${name}`)}`, site: site || 'the web' };
+  const brandName = name.toLowerCase().includes((item.brand || '').trim().toLowerCase()) ? '' : (item.brand || '').trim();
+  return { model: model ? model.toUpperCase() : '', url: `https://www.google.com/search?q=${encodeURIComponent(`${site ? 'site:' + site + ' ' : ''}${brandName ? brandName + ' ' : ''}${name}`)}`, site: site || 'the web' };
 };
