@@ -555,3 +555,4 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .bm-row.ftin .bm-v input { width: 34px; text-align: right; }
 .bm-row.ftin .bm-v em { margin-right: 4px; }
 .bm-row.ftin .bm-v em:last-child { margin-right: 0; }
+.bm-row.ftin .bm-v input[data-part="ft"] { width: 24px; }

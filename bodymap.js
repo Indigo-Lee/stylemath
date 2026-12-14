@@ -186,7 +186,7 @@
   }
   const box = (k, part, ph) => `<input type="text" inputmode="decimal" autocomplete="off" data-k="${k}"${part ? ` data-part="${part}"` : ''} aria-label="${META[k].label}${part ? (part === 'ft' ? ' (feet)' : ' (inches)') : ''}" placeholder="${ph}">`;
   const rowHTML = k => `<div class="bm-row${feet(k) ? ' ftin' : ''}" data-k="${k}"><span class="bm-l"><i class="bm-ck">✓</i>${SHORT[k]}</span><span class="bm-v">${feet(k)
-    ? `${box(k, 'ft', '—')}<em>ft</em>${box(k, 'in', '—')}<em>in</em>`
+    ? `${box(k, 'ft', '—').replace('decimal"', 'numeric"')}<em>ft</em>${box(k, 'in', '—')}<em>in</em>`
     : `${box(k, '', '—')}<em>${unitOf(META[k].kind)}</em>`}</span></div>`;
   function buildRows() {
     $id('bmapLeft').innerHTML = LEFT.map(rowHTML).join('');
@@ -247,6 +247,9 @@
     const i = e.target.closest('.bm-row input'); if (!i) return;
     const k = i.dataset.k;
     i.value = i.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    // feet: one digit, then jump to inches. inches: 0–11 (12 would be the next foot)
+    if (i.dataset.part === 'ft') { i.value = i.value.replace(/\D/g, '').slice(-1); if (i.value) { const n = i.closest('.bm-row').querySelector('[data-part="in"]'); n.focus(); n.select(); } }
+    if (i.dataset.part === 'in') { i.value = i.value.slice(0, 4); if (+i.value > 11) i.value = '11'; }
     let v;
     if (i.dataset.part) {
       const row = i.closest('.bm-row'), ft = row.querySelector('[data-part="ft"]').value, inch = row.querySelector('[data-part="in"]').value;
