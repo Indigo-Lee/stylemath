@@ -539,7 +539,7 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .logo-wrap { z-index: auto; }
 .logo-wrap .logo { position: relative; z-index: 1; }
 .logo-wrap .tagline, .logo-wrap .cta { position: relative; z-index: 3; }
-.logo-wrap .tagline { margin-top: 72px; }
+.logo-wrap .tagline { margin-top: 16px; }
 @media (max-width: 900px) { .hero-row { grid-template-columns: 1fr; } .hero-row .shot { width: min(100%, 420px); justify-self: center; } }
 
 .style-photos .inspo { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
@@ -547,3 +547,6 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .style-photos .inspo-add span { font-size: 54px; }
 .style-photos .inspo:has(.inspo-grid figure) .inspo-add { height: 140px; }
 .style-photos .inspo-grid figure { width: auto; height: 150px; }
+
+/* ---- round 6: rings become a small gyroscope mark in the logo card's corner ---- */
+.rings-mark { position: absolute; left: 22px; bottom: 20px; width: 84px; height: 84px; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 6px rgba(236,203,156,.35)); }

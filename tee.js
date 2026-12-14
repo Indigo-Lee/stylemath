@@ -5,89 +5,60 @@
   const slow = () => { if (video) { video.defaultPlaybackRate = .7; video.playbackRate = .7; } };
   slow(); video?.addEventListener('loadeddata', slow); video?.addEventListener('play', slow);
 
-  const back = document.getElementById('ringsBack'), front = document.getElementById('ringsFront');
-  const logo = document.querySelector('.logo-wrap .logo');
-  if (!back || !front || !logo) return;
-  const gb = back.getContext('2d'), gf = front.getContext('2d');
-
-  // three shades of the StyleMath fabric brown, light to deep
-  const TAPE_MID = '140,92,56', TAPE_INK = '#22140c';
-  // each ring: a band of tape (unit radius, height w) seen from slightly above, spinning about its own axis
+  // small gyroscope mark in the corner of the logo card: three thin measuring rings spinning in 3D
+  const cv = document.getElementById('ringsMark');
+  if (!cv) return;
+  const g = cv.getContext('2d');
   const RINGS = [
-    { c: '#eccb9c', tiltX: .15, tiltZ: .07, w: .07, speed: .22, dy: -.02 },
-    { c: '#d6a872', tiltX: .2, tiltZ: -.09, w: .07, speed: -.16, dy: .02 },
-    { c: '#bf8d5b', tiltX: .11, tiltZ: .02, w: .07, speed: .12, dy: 0 },
+    { c: '236,203,156', ax: 0, speed: .5 },
+    { c: '214,168,114', ax: Math.PI / 3, speed: -.38 },
+    { c: '191,141,91', ax: -Math.PI / 3, speed: .3 },
   ];
-  const INCH = .1; // world units per inch along the tape (≈ 63″ around)
-
-  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, S = 0;
+  let W = 0, dpr = 1;
   function resize() {
-    const b = back.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
-    for (const c of [back, front]) if (Math.round(b.width * dpr) !== c.width || Math.round(b.height * dpr) !== c.height) { c.width = Math.round(b.width * dpr); c.height = Math.round(b.height * dpr); }
-    W = b.width; H = b.height;
-    const l = logo.getBoundingClientRect();
-    cx = l.left - b.left + l.width / 2; cy = l.top - b.top + l.height / 2;
-    S = Math.min(W * .47, l.width * .6);
+    const b = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+    const px = Math.round(b.width * dpr);
+    if (cv.width !== px || cv.height !== px) { cv.width = cv.height = px; }
+    W = b.width;
   }
-
-  // rotate a point about X then Z, then project with mild perspective
-  function project(p, ring, rotX, rotZ) {
-    let [x, y, z] = p;
-    let c = Math.cos(rotX), s = Math.sin(rotX); [y, z] = [y * c - z * s, y * s + z * c];
-    c = Math.cos(rotZ); s = Math.sin(rotZ); [x, y] = [x * c - y * s, x * s + y * c];
-    const f = 4, k = f / (f - z);
-    return { x: cx + x * S * k, y: cy + (ring.dy - y) * S * k, z, k };
+  // a ring is a unit circle; tilt it about Y by its spin, then about Z by its fixed axis, then lean the whole thing toward the viewer
+  function pt(a, ring, t) {
+    let x = Math.cos(a), y = Math.sin(a), z = 0;
+    // each ring turns about its own vertical axis (gyroscope), then sits at its own angle, then the mark leans back a touch
+    const sp = t * ring.speed * 2.2 + ring.ax * 2;
+    let c = Math.cos(sp), s = Math.sin(sp); [x, z] = [x * c + z * s, -x * s + z * c];
+    c = Math.cos(ring.ax); s = Math.sin(ring.ax); [x, y] = [x * c - y * s, x * s + y * c];
+    c = Math.cos(.3); s = Math.sin(.3); [y, z] = [y * c - z * s, y * s + z * c];
+    const R = W * .4, k = 4 / (4 - z);
+    return { x: W / 2 + x * R * k, y: W / 2 + y * R * k, z };
   }
-
-  function drawRing(g, ring, t, pass) {
-    const N = 180, spin = t * ring.speed, rotX = ring.tiltX + Math.sin(t * .4 + ring.speed * 9) * .03, rotZ = ring.tiltZ + Math.sin(t * .3 + ring.dy * 40) * .04;
-    const inches = 2 * Math.PI / INCH, isFront = z => z > 0;
-    const pts = [];
-    for (let i = 0; i <= N; i++) {
-      const a = i / N * Math.PI * 2, x = Math.cos(a), z = Math.sin(a);
-      pts.push({ a, top: project([x, ring.w / 2, z], ring, rotX, rotZ), bot: project([x, -ring.w / 2, z], ring, rotX, rotZ), mid: project([x, 0, z], ring, rotX, rotZ) });
-    }
-    for (let i = 0; i < N; i++) {
-      const p = pts[i], q = pts[i + 1];
-      if (isFront((p.mid.z + q.mid.z) / 2) !== (pass === 'front')) continue;
-      const shade = .72 + .28 * Math.max(0, Math.cos(p.a + .6));
-      g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.lineTo(q.bot.x, q.bot.y); g.lineTo(p.bot.x, p.bot.y); g.closePath();
-      g.fillStyle = ring.c; g.fill(); g.strokeStyle = ring.c; g.lineWidth = .6; g.stroke();
-      if (shade < 1) { g.fillStyle = `rgba(${TAPE_MID},${(1 - shade) * .75})`; g.fill(); }
-      g.strokeStyle = `rgba(${TAPE_MID},.9)`; g.lineWidth = .8;
-      g.beginPath(); g.moveTo(p.top.x, p.top.y); g.lineTo(q.top.x, q.top.y); g.moveTo(p.bot.x, p.bot.y); g.lineTo(q.bot.x, q.bot.y); g.stroke();
-    }
-    if (pass !== 'front') return;
-    // ticks and numbers ride along the visible side of the tape as it spins
-    g.fillStyle = TAPE_INK; g.strokeStyle = TAPE_INK;
-    const offset = (spin / (Math.PI * 2)) * inches;
-    for (let n = Math.ceil(offset * 2) / 2; n < offset + inches; n += .5) {
-      const a = ((n - offset) / inches) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a);
-      const m = project([x, 0, z], ring, rotX, rotZ); if (m.z <= 0) continue;
-      const whole = Math.abs(n - Math.round(n)) < .01, inch = ((Math.round(n) % 60) + 60) % 60 || 60;
-      const len = whole ? (inch % 4 === 0 ? .5 : .34) : .2;
-      const a1 = project([x, ring.w / 2, z], ring, rotX, rotZ), a2 = project([x, ring.w / 2 - ring.w * len, z], ring, rotX, rotZ);
-      g.globalAlpha = Math.min(.85, m.z * 4);
-      g.lineWidth = whole ? .9 : .6; g.beginPath(); g.moveTo(a1.x, a1.y); g.lineTo(a2.x, a2.y); g.stroke();
-      if (whole && inch % 4 === 0) {
-        const b = project([x, -ring.w * .22, z], ring, rotX, rotZ), nb = project([Math.cos(a + .02), -ring.w * .22, Math.sin(a + .02)], ring, rotX, rotZ);
-        g.save(); g.translate(b.x, b.y); let ang = Math.atan2(nb.y - b.y, nb.x - b.x); if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; g.rotate(ang);
-        g.font = `600 ${Math.max(6, 7.5 * b.k)}px Archivo, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(inch, 0, 0); g.restore();
-      }
-    }
-    g.globalAlpha = 1;
-  }
-
   const visible = () => !document.hidden && document.getElementById('profile')?.classList.contains('on');
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible()) return;
     resize();
     const t = now / 1000 * .65;
-    for (const g of [gb, gf]) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); }
-    // back halves sit behind the wordmark, front halves pass over it
-    RINGS.forEach(r => drawRing(gb, r, t, 'back'));
-    RINGS.forEach(r => drawRing(gf, r, t, 'front'));
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+    g.lineCap = 'round';
+    for (const ring of RINGS) {
+      const N = 120;
+      for (let i = 0; i < N; i++) {
+        const a = i / N * Math.PI * 2, p = pt(a, ring, t), q = pt(a + Math.PI * 2 / N, ring, t);
+        const depth = (p.z + 1) / 2; // 0 far, 1 near
+        g.strokeStyle = `rgba(${ring.c},${.18 + depth * .82})`; g.lineWidth = .8 + depth * .9;
+        g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke();
+        // measuring ticks every 1/24 turn, longer every quarter
+        if (i % 5 === 0) {
+          const big = i % 30 === 0, inner = pt(a, ring, t), len = big ? .16 : .08;
+          const cx = W / 2, cy = W / 2, ix = inner.x + (cx - inner.x) * len, iy = inner.y + (cy - inner.y) * len;
+          g.lineWidth = big ? 1.1 : .7; g.beginPath(); g.moveTo(inner.x, inner.y); g.lineTo(ix, iy); g.stroke();
+        }
+      }
+    }
+    // glowing core
+    const r = W * .05, grd = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, r * 4);
+    grd.addColorStop(0, 'rgba(255,236,200,.95)'); grd.addColorStop(.25, 'rgba(236,203,156,.5)'); grd.addColorStop(1, 'rgba(236,203,156,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(W / 2, W / 2, r * 4, 0, Math.PI * 2); g.fill();
   }
   requestAnimationFrame(frame);
 })();
