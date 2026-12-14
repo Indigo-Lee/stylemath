@@ -174,22 +174,28 @@
   const RIGHT = ['shoulders', 'bicep', 'waist', 'wrist', 'pantWaist', 'hips', 'thigh', 'calf', 'shoe'];
   const SHORT = { height: 'Height', weight: 'Weight', chest: 'Chest', waist: 'Waist', pantWaist: 'Pant waist', hips: 'Hips', shoulders: 'Shoulders', neck: 'Neck', sleeve: 'Sleeve', bicep: 'Bicep', wrist: 'Wrist', armSpan: 'Arm span', torso: 'Torso', inseam: 'Inseam', thigh: 'Thigh', calf: 'Calf', footLength: 'Foot', shoe: 'Shoe size' };
   const TAB = [...LEFT, ...RIGHT]; // Enter walks down the left column, then the right
-  function fmtVal(k) {
+  // height in imperial is entered as feet + inches (two boxes); everything else is one box
+  const feet = k => k === 'height' && profile.units !== 'metric';
+  function fmtVal(k, part) {
     if (!has(k)) return '';
+    if (part) { const t = Math.round(+profile.body[k] * 2) / 2, f = Math.floor(t / 12); return part === 'ft' ? String(f) : String(+(t - f * 12).toFixed(1)); }
     const v = toDisplay(+profile.body[k], META[k].kind);
     return (+(+v).toFixed(1)).toString();
   }
-  const rowHTML = k => `<div class="bm-row" data-k="${k}"><span class="bm-l"><i class="bm-ck">✓</i>${SHORT[k]}</span><span class="bm-v"><input type="text" inputmode="decimal" autocomplete="off" data-k="${k}" aria-label="${META[k].label}" placeholder="—"><em>${unitOf(META[k].kind)}</em></span></div>`;
+  const box = (k, part, ph) => `<input type="text" inputmode="decimal" autocomplete="off" data-k="${k}"${part ? ` data-part="${part}"` : ''} aria-label="${META[k].label}${part ? (part === 'ft' ? ' (feet)' : ' (inches)') : ''}" placeholder="${ph}">`;
+  const rowHTML = k => `<div class="bm-row${feet(k) ? ' ftin' : ''}" data-k="${k}"><span class="bm-l"><i class="bm-ck">✓</i>${SHORT[k]}</span><span class="bm-v">${feet(k)
+    ? `${box(k, 'ft', '—')}<em>ft</em>${box(k, 'in', '—')}<em>in</em>`
+    : `${box(k, '', '—')}<em>${unitOf(META[k].kind)}</em>`}</span></div>`;
   function buildRows() {
     $id('bmapLeft').innerHTML = LEFT.map(rowHTML).join('');
     $id('bmapRight').innerHTML = RIGHT.map(rowHTML).join('');
-    document.querySelectorAll('.bm-row input').forEach(i => { i.value = fmtVal(i.dataset.k); });
+    document.querySelectorAll('.bm-row input').forEach(i => { i.value = fmtVal(i.dataset.k, i.dataset.part); });
   }
   function renderRows() {
     document.querySelectorAll('.bm-row').forEach(r => {
-      const k = r.dataset.k, i = r.querySelector('input');
+      const k = r.dataset.k, ins = [...r.querySelectorAll('input')];
       r.classList.toggle('on', k === sel); r.classList.toggle('done', has(k));
-      if (document.activeElement !== i) i.value = fmtVal(k);
+      if (!ins.includes(document.activeElement)) ins.forEach(i => { i.value = fmtVal(k, i.dataset.part); });
     });
     $id('bmapLabel').textContent = META[sel].label;
     $id('bmapHint').textContent = META[sel].hint;
@@ -239,7 +245,11 @@
     const i = e.target.closest('.bm-row input'); if (!i) return;
     const k = i.dataset.k;
     i.value = i.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-    const v = i.value === '' ? '' : fromDisplay(i.value, META[k].kind);
+    let v;
+    if (i.dataset.part) {
+      const row = i.closest('.bm-row'), ft = row.querySelector('[data-part="ft"]').value, inch = row.querySelector('[data-part="in"]').value;
+      v = ft === '' && inch === '' ? '' : (+ft || 0) * 12 + (+inch || 0);
+    } else v = i.value === '' ? '' : fromDisplay(i.value, META[k].kind);
     profile.body[k] = v === '' || isNaN(v) ? '' : v;
     store.set('profile', profile);
     sel = k; refresh();
@@ -247,7 +257,9 @@
   wrap.addEventListener('focusin', e => { const i = e.target.closest('.bm-row input'); if (i && i.dataset.k !== sel) select(i.dataset.k); });
   wrap.addEventListener('keydown', e => {
     const i = e.target.closest('.bm-row input'); if (!i || e.key !== 'Enter') return;
-    e.preventDefault(); const n = TAB[TAB.indexOf(i.dataset.k) + 1]; if (n) select(n, true); else i.blur();
+    e.preventDefault();
+    if (i.dataset.part === 'ft') { const n = i.closest('.bm-row').querySelector('[data-part="in"]'); n.focus(); n.select(); return; }
+    const n = TAB[TAB.indexOf(i.dataset.k) + 1]; if (n) select(n, true); else i.blur();
   });
   wrap.addEventListener('click', e => {
     const r = e.target.closest('.bm-row'); if (r && !e.target.closest('input')) return select(r.dataset.k, true);
