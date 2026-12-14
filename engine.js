@@ -228,7 +228,10 @@ FM.analyzeBody = b => {
   r.bottomLetter = PW ? FM.inChart(botChart, PW) : '';
   r.waistSize = PW ? Math.round(PW) : 0;
   r.inseam = In ? Math.round(In) : 0;
-  const ease = FM.EASE[b.fitTop || 'regular'];
+  // more muscle (or more mass) through the chest, shoulders and arms needs more room in a top
+  const buildEase = { slim: -.5, average: 0, athletic: 1, muscular: 2, broad: 1.5 }[b.build] || 0;
+  const ease = FM.EASE[b.fitTop || 'regular'] + buildEase;
+  if (b.build) add('Build', b.build[0].toUpperCase() + b.build.slice(1), buildEase ? `${buildEase > 0 ? '+' : ''}${buildEase}″ of room added to tops` : '');
   r.targetP2P = C ? (C + ease) / 2 : 0;           // flat pit-to-pit in inches
   const baseLen = b.torso ? +b.torso + 11 : H ? H * 0.415 : 0;   // shirt length from high point of shoulder
   r.targetLength = baseLen ? baseLen + (b.fitTop === 'oversized' ? 1.5 : 0) + (b.cropped ? -3 : 0) : 0;

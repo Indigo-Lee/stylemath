@@ -25,8 +25,16 @@
     const h = has('height') ? +B.height : b.height;
     // without a girth, lean on weight-for-height to puff or slim the whole figure
     const bmiRatio = has('weight') ? clamp(Math.sqrt(+B.weight / (b.weight * (h / b.height) ** 2)), .8, 1.3) : 1;
+    // build fills in girths you haven't measured: muscle goes to shoulders, chest, arms, neck and legs
+    const UPPER = ['shoulders', 'chest', 'bicep', 'neck'], LEGS = ['thigh', 'calf'];
+    const bm = k => ({
+      slim: .93,
+      athletic: UPPER.includes(k) ? 1.05 : LEGS.includes(k) ? 1.03 : 1,
+      muscular: UPPER.includes(k) ? 1.12 : LEGS.includes(k) ? 1.07 : k === 'waist' || k === 'pantWaist' ? 1.01 : 1,
+      broad: k === 'waist' || k === 'pantWaist' ? 1.12 : 1.07,
+    }[B.build] || 1);
     const girth = k => {
-      const r = has(k) ? +B[k] / b[k] : bmiRatio;
+      const r = has(k) ? +B[k] / b[k] : bmiRatio * bm(k);
       return clamp(1 + (r - 1) * 1.5, .7, 1.4);
     };
     const len = k => {

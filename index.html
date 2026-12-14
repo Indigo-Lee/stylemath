@@ -7,9 +7,9 @@
 <meta name="description" content="Find secondhand clothes on Depop that fit your body, your coloring and your taste, using math.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Lato:wght@300;400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1797212722">
-<script src="bg.js?v=1796857650"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Archivo:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1797213705">
+<script src="bg.js?v=1797213705"></script>
 </head>
 <body>
 <header class="top">
@@ -21,15 +21,16 @@
   <section id="profile" class="tab on">
     <div class="hero-row">
     <div class="hero hero-logo">
+      <canvas id="ringsBack" class="logo-rings"></canvas>
       <div class="logo-wrap">
         <h1 class="logo">StyleMath</h1>
         <p class="tagline">The math behind looking good</p>
         <a class="cta" href="#bodyCard">Start searching ↗</a>
       </div>
+      <canvas id="ringsFront" class="logo-rings front"></canvas>
     </div>
     <aside class="shot" aria-hidden="true">
       <video src="hero.mp4" poster="hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
-      <canvas id="rings"></canvas>
     </aside>
     </div>
 
@@ -47,7 +48,8 @@
       <div class="bmap-head"><h2>Body measurements</h2><span id="bmapCount"></span></div>
       <div class="bmap-opts"><label>Units
           <select id="units"><option value="imperial">Inches / pounds</option><option value="metric">Centimeters / kilograms</option></select></label><label>Shop for
-          <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label></div>
+          <select id="masc"><option value="men">Menswear</option><option value="women">Womenswear</option><option value="any">Both</option></select></label><label>Build
+          <select id="build"><option value="">Not sure</option><option value="slim">Slim</option><option value="average">Average</option><option value="athletic">Athletic</option><option value="muscular">Muscular / jacked</option><option value="broad">Broad / heavier</option></select></label></div>
       <div class="bmap">
         <div class="bmap-col left" id="bmapLeft"></div>
         <div class="bmap-fig"><svg id="figure" viewBox="0 0 240 440" role="img" aria-label="Body figure with measurement points"></svg></div>
@@ -81,22 +83,15 @@
         </div>
       </div>
       <div class="grid">
-        <label>Wrist veins look
-          <select id="veins"><option value="">Not sure</option><option value="cool">Blue / purple</option><option value="warm">Green / olive</option><option value="neutral">Both / can't tell</option></select></label>
         <label>Which jewelry looks better
           <select id="jewelry"><option value="">Not sure</option><option value="cool">Silver</option><option value="warm">Gold</option><option value="neutral">Both</option></select></label>
         <label>In the sun you
           <select id="sun"><option value="">Not sure</option><option value="cool">Burn, then go pink</option><option value="warm">Tan easily, go golden</option><option value="neutral">Bit of both</option></select></label>
-        <label>Fitzpatrick type (if known)
-          <select id="fitz"><option value="">Estimate it for me</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></label>
-        <label>Color season (if known)
-          <select id="seasonOverride"><option value="">Calculate it for me</option></select></label>
       </div>
     </div>
 
     <div class="card" id="styleCard">
-      <div class="card-head"><h2>Style</h2><span class="opt">Optional</span></div>
-      <p class="hint">Everything here is optional. Add as much or as little as you like, and the ranking gets sharper the more it knows.</p>
+      <div class="card-head"><h2>Style</h2></div>
 
       <div class="style-split">
         <div class="style-deck">
@@ -112,7 +107,6 @@
         </div>
         <div class="style-photos">
           <h3 class="first">Photos of things you love</h3>
-          <p class="hint">Outfits or pieces you already like. We pull their colors and rank lookalikes higher.</p>
           <div class="inspo"><label class="inspo-add"><input type="file" id="inspoFiles" accept="image/*" multiple hidden><span>＋</span>Add photos</label><div id="inspoGrid" class="inspo-grid"></div></div>
           <div id="inspoPalette" class="palette"></div>
         </div>
@@ -199,10 +193,10 @@
   </div>
 </div>
 
-<script src="engine.js?v=1796857650"></script>
-<script src="app.js?v=1797212352"></script>
-<script src="deck.js?v=1797212701"></script>
-<script src="bodymap.js?v=1797212043"></script>
-<script src="tee.js?v=1797212701"></script>
+<script src="engine.js?v=1797213705"></script>
+<script src="app.js?v=1797213705"></script>
+<script src="deck.js?v=1797213705"></script>
+<script src="bodymap.js?v=1797213705"></script>
+<script src="tee.js?v=1797213705"></script>
 </body>
 </html>

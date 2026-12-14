@@ -2,7 +2,7 @@
   --bg: #140e09; --card: rgba(34, 24, 16, .62); --card-solid: #22180f; --ink: #fff0cf; --muted: #c9b694; --line: rgba(255, 240, 207, .14);
   --field: rgba(10, 6, 3, .45); --accent: #fff0cf; --accent-ink: #2a1b10; --caramel: #e2b17a;
   --good: #9fc27a; --mid: #e2b17a; --bad: #e07a5f; --radius: 6px;
-  --display: 'Lato', 'Helvetica Neue', Arial, sans-serif; --sans: 'Lato', 'Helvetica Neue', Arial, sans-serif; --logo: 'Syncopate', 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif; --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif; --logo: 'Syncopate', 'Helvetica Neue', Arial, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -529,3 +529,21 @@ h1, h2, .bmap-detail h3, .cp-side h3 { font-weight: 700; letter-spacing: -.005em
 .deck-foot { width: 100%; margin-top: 12px; }
 .hero-row .shot::before { content: ''; position: absolute; inset: -40px; background: url(hero-poster.jpg) center / cover; filter: blur(28px) saturate(.9); }
 .hero-row .shot video { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+
+/* ---- round 5: rings on the logo card, narrow shirt panel, bigger photo drop ---- */
+.hero-row { grid-template-columns: minmax(0, 1fr) 400px; }
+.hero-row .shot video { -webkit-mask-image: none; mask-image: none; }
+.hero-row .shot::before { display: none; }
+.logo-rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.logo-rings.front { z-index: 2; }
+.logo-wrap { z-index: auto; }
+.logo-wrap .logo { position: relative; z-index: 1; }
+.logo-wrap .tagline, .logo-wrap .cta { position: relative; z-index: 3; }
+.logo-wrap .tagline { margin-top: 72px; }
+@media (max-width: 900px) { .hero-row { grid-template-columns: 1fr; } .hero-row .shot { width: min(100%, 420px); justify-self: center; } }
+
+.style-photos .inspo { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.style-photos .inspo-add { width: auto; height: 300px; grid-column: 1 / -1; font-size: 15px; gap: 10px; border-width: 1.5px; }
+.style-photos .inspo-add span { font-size: 54px; }
+.style-photos .inspo:has(.inspo-grid figure) .inspo-add { height: 140px; }
+.style-photos .inspo-grid figure { width: auto; height: 150px; }

@@ -61,12 +61,11 @@ function buildForm() {
   if ($('#patterns')) $('#patterns').innerHTML = Object.keys(FM.PATTERNS).map(p =>
     `<div class="p">${p}<div class="seg" data-pat="${p}"><button type="button" data-v="hate">Hate</button><button type="button" data-v="">Fine</button><button type="button" data-v="love">Love</button></div></div>`).join('');
   $('#cats').innerHTML = Object.entries(CAT_LABELS).map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"> ${l}</label>`).join('');
-  $('#seasonOverride').innerHTML = '<option value="">Calculate it for me</option>' + Object.keys(FM.SEASONS).map(s => `<option>${s}</option>`).join('');
 }
 
 function fillForm() {
-  $('#units').value = profile.units; $('#masc').value = profile.body.masc || 'men';
-  ['skin', 'hair', 'eye', 'veins', 'jewelry', 'sun', 'fitz', 'seasonOverride'].forEach(k => { if (profile.coloring[k] != null) $('#' + k).value = profile.coloring[k]; });
+  $('#units').value = profile.units; $('#masc').value = profile.body.masc || 'men'; $('#build').value = profile.body.build || '';
+  ['skin', 'hair', 'eye', 'jewelry', 'sun'].forEach(k => { if (profile.coloring[k] != null) $('#' + k).value = profile.coloring[k]; });
   const q = profile.quiz;
   $$('[data-arch]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === +(q.archetypes[s.dataset.arch] ?? 3))));
   $$('[data-pat]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (q.patterns[s.dataset.pat] || ''))));
@@ -76,8 +75,10 @@ function fillForm() {
 }
 
 function readForm() {
-  profile.body.masc = $('#masc').value;
-  ['skin', 'hair', 'eye', 'veins', 'jewelry', 'sun', 'fitz', 'seasonOverride'].forEach(k => profile.coloring[k] = $('#' + k).value);
+  profile.body.masc = $('#masc').value; profile.body.build = $('#build').value;
+  ['skin', 'hair', 'eye', 'jewelry', 'sun'].forEach(k => profile.coloring[k] = $('#' + k).value);
+  // these questions were removed from the form; drop old answers so they stop steering results
+  ['veins', 'fitz', 'seasonOverride'].forEach(k => delete profile.coloring[k]);
   const q = profile.quiz;
   ['fitTop', 'fitBottom', 'colorTaste', 'brandsLove', 'brandsAvoid'].forEach(k => q[k] = $('#' + k).value);
   q.budget = +$('#budget').value || 60;
@@ -95,7 +96,7 @@ document.addEventListener('click', e => {
   store.set('profile', profile);
 });
 $('#profile').addEventListener('input', e => { if (e.target.id !== 'units') readForm(); });
-$('#profile').addEventListener('change', e => { if (e.target.id !== 'units') readForm(); if (e.target.id === 'masc') window.bodyMapRefresh?.(); });
+$('#profile').addEventListener('change', e => { if (e.target.id !== 'units') readForm(); if (e.target.id === 'masc' || e.target.id === 'build') window.bodyMapRefresh?.(); });
 $('#units').onchange = () => { readForm(); profile.units = $('#units').value; store.set('profile', profile); buildForm(); fillForm(); window.bodyMapRefresh?.(); };
 
 // ------------------------------------------------------------------ inspiration: photos + brands you already like
