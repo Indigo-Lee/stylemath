@@ -248,7 +248,7 @@
     let v;
     if (i.dataset.part) {
       const row = i.closest('.bm-row'), ft = row.querySelector('[data-part="ft"]').value, inch = row.querySelector('[data-part="in"]').value;
-      v = ft === '' && inch === '' ? '' : (+ft || 0) * 12 + (+inch || 0);
+      const tot = (+ft || 0) * 12 + (+inch || 0); v = tot > 0 ? tot : '';
     } else v = i.value === '' ? '' : fromDisplay(i.value, META[k].kind);
     profile.body[k] = v === '' || isNaN(v) ? '' : v;
     store.set('profile', profile);
